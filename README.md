@@ -42,3 +42,22 @@ Leveling speed: `XPM` in `index.html` (default 1.5).
 - You respawn at the checkpoint for your section of floors (1, 6, 11, 16, ...). Bosses on every 5th floor act as walls.
 - Use the − / + buttons at camp to train on any floor you've unlocked.
 - Rare drops: 2% from monsters (`RARE`), 15% from bosses (`BOSS_RARE`), giving the next tier of scimitar or platebody. It only counts once your Attack/Defence meets the requirement.
+
+## Prayers (toggle, drain per round)
+Open **Prayers** in battle (free action). Active prayers drain points every enemy turn; at 0 they all switch off.
+| Prayer | Level | Effect | Drain/round |
+|---|---|---|---|
+| Thick Skin | 1 | +Defence | 0.5 |
+| Clarity of Thought | 3 | +Accuracy | 0.5 |
+| Burst of Strength | 5 | +Max hit | 0.5 |
+| Mystic Will | 8 | +Magic accuracy and damage | 0.5 |
+| Protect from Melee | 12 | −50% damage (−30% bosses), improves with level | 1.5 |
+Boost is +15%, rising to +25% at Prayer 25 and +35% at 45. Refill at the altar (free, at camp) or with prayer potions (shop / drops, uses a turn). Bones give 2.5× Prayer XP (`BONE_XP`).
+
+## Blocking (critical hits only)
+A monster hit that rolls in the top 15% of its damage range (e.g. 17+ when the max is 20) is a **critical**. Criticals deal 1.75× damage (`CRIT_MULT`) and trigger the block prompt: a ring shrinks onto a circle over your knight and the command pad becomes a big BLOCK button. Normal hits and misses show no prompt.
+- Perfect (±90 ms): −90% damage (−65% on heavy attacks)
+- Good (±200 ms): −50% (−30% heavy)
+- Early / late / no tap: full critical damage
+Heavy attacks (red ring, 10% of monster turns, 25% of boss turns) have a 1.5× higher max and a faster ring. The ring speeds up on deeper floors (1.1 s down to 0.65 s).
+Tuning: `CRIT` (threshold, 0.85), `CRIT_MULT` (1.75), `BLOCK` windows, `FOE_DMG` (monster damage multiplier, 1.3).

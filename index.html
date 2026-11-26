@@ -46,7 +46,7 @@ body{margin:0;background:#120e09 repeating-linear-gradient(45deg,#16110b 0 6px,#
 .hpbar i{display:block;height:100%;background:#00c800;transition:width .3s}
 .splat{position:absolute;z-index:6;width:38px;height:34px;display:grid;place-items:center;font:700 18px "Pixelify Sans",monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none;transform:translate(-50%,-50%);animation:sp 1s forwards}
 .splat::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c,#c41a10);clip-path:polygon(50% 0,63% 18%,88% 8%,82% 33%,100% 50%,82% 67%,88% 92%,63% 82%,50% 100%,37% 82%,12% 92%,18% 67%,0 50%,18% 33%,12% 8%,37% 18%)}
-.splat.heal{--c:#1e9e2e}.splat.miss{--c:#1a3fd0}
+.splat.heal{--c:#1e9e2e}.splat.crit{--c:#ff6a00;width:48px;height:44px;font-size:22px}.splat.miss{--c:#1a3fd0}
 @keyframes sp{0%{transform:translate(-50%,-50%) scale(.4)}15%{transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%)}}
 .lunge{animation:lunge .3s}@keyframes lunge{50%{transform:translateX(30%)}}
 .flinch{animation:fl .3s}@keyframes fl{50%{transform:translateX(calc(-50% + 10px))}}
@@ -58,7 +58,26 @@ body{margin:0;background:#120e09 repeating-linear-gradient(45deg,#16110b 0 6px,#
 .orb .ball span{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35)}
 .orb b{font:700 17px "Pixelify Sans",monospace;font-variant-numeric:tabular-nums}
 .orb small{display:block;font-size:12px;color:var(--parch)}
-.sk{display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center;padding:10px 12px}.sk .ic{width:40px;height:40px;grid-row:span 2}.sk .lv{font:700 22px "Pixelify Sans",monospace;color:var(--yel);text-shadow:1px 1px 0 #000;grid-row:span 2;text-align:right;white-space:nowrap}.sk .lv small{font-size:14px;color:var(--parch);display:inline}.sk .bar{grid-column:2;height:7px;background:#211b13;border:1px solid #000;border-radius:3px;overflow:hidden}.sk .bar i{display:block;height:100%}.sk p{margin:0;font-size:13px;color:var(--parch)}.req{color:#ff6a5a}.floorpick{display:grid;grid-template-columns:58px 1fr 58px;gap:8px}
+.sk{display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center;padding:10px 12px}.sk .ic{width:40px;height:40px;grid-row:span 2}.sk .lv{font:700 22px "Pixelify Sans",monospace;color:var(--yel);text-shadow:1px 1px 0 #000;grid-row:span 2;text-align:right;white-space:nowrap}.sk .lv small{font-size:14px;color:var(--parch);display:inline}.sk .bar{grid-column:2;height:7px;background:#211b13;border:1px solid #000;border-radius:3px;overflow:hidden}.sk .bar i{display:block;height:100%}.sk p{margin:0;font-size:13px;color:var(--parch)}.req{color:#ff6a5a}
+.pad{position:relative}
+.blockbtn{position:absolute;inset:0;z-index:5;background:linear-gradient(#ffd23f,#ff981f);border-color:#000;touch-action:none}
+.blockbtn .px{font-size:40px;color:#2a1400;text-shadow:none}.blockbtn small{color:#3a1c00;font-size:15px}
+.blockbtn.pressed{filter:brightness(.8);transform:translateY(2px)}
+.cue{position:absolute;left:17.5%;top:50%;width:0;height:0;z-index:7;pointer-events:none}
+.cue .tgt,.cue .ring{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%}
+.cue .tgt{border:4px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;background:rgba(255,255,255,.12)}
+.cue .ring{border:5px solid var(--yel);box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;will-change:transform}
+.cue.heavy .ring{border-color:#ff3b2f}.cue.heavy .tgt{border-color:#ffb0a8}
+.cue b{position:absolute;left:0;top:-70px;transform:translateX(-30%);white-space:nowrap;font:700 18px "Pixelify Sans",monospace;color:#ff5a4f;text-shadow:1px 1px 0 #000}
+.blk{position:absolute;z-index:8;left:17.5%;top:30%;transform:translateX(-30%);font:700 22px "Pixelify Sans",monospace;text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none;animation:blk .9s forwards}
+@keyframes blk{from{opacity:1}to{opacity:0;margin-top:-30px}}
+.windup{animation:wind .35s}@keyframes wind{50%{transform:translateX(calc(-50% + 14px)) scale(1.06);filter:brightness(1.4)}}
+.orb .ball.lit{box-shadow:inset 0 0 0 2px #8a7a5e,0 0 10px 3px var(--pr)}
+.prgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prgrid button{min-height:96px;padding:6px;font-size:13px}
+.prgrid button .ic{width:30px;height:30px;display:block;margin:0 auto 2px}
+.prgrid button[aria-pressed=true]{background:linear-gradient(#2c6f7a,#1b4b53);box-shadow:inset 0 0 0 2px var(--pr),0 0 8px var(--pr)}
+.prgrid b{display:block;color:var(--org);text-shadow:1px 1px 0 #000;font-size:14px}.floorpick{display:grid;grid-template-columns:58px 1fr 58px;gap:8px}
 .xpline{height:6px;background:#211b13;border:1px solid #000;margin:0 8px 8px;border-radius:3px;overflow:hidden}
 .xpline i{display:block;height:100%;background:var(--xp);transition:width .4s}
 .chat{background:linear-gradient(var(--parch),var(--parch2));border:3px solid #000;box-shadow:inset 0 0 0 2px #8a7a5e;border-radius:6px;padding:6px 10px;height:88px;overflow:hidden;font-size:15px;color:var(--txt);display:flex;flex-direction:column;justify-content:flex-end}
@@ -112,20 +131,22 @@ button small{display:block;font-size:13px;color:var(--parch)}
       <div class="foename"><b class="px y" id="foeName"></b> <span class="px" id="foeLvl" style="color:#0f0;text-shadow:1px 1px 0 #000"></span><div class="hpbar"><i id="foeHp"></i></div></div>
       <div class="foe idle" id="foe"></div>
       <div class="hero" id="heroSpr"></div>
+      <div class="cue" id="cue" hidden><i class="tgt"></i><i class="ring"></i><b id="cueTxt"></b></div>
     </div>
     <div class="panel">
       <div class="orbs">
         <div class="orb"><div class="ball" id="hpOrb" style="--c:var(--hp)"><span></span></div><div><b class="y" id="hpTxt"></b><small>Hitpoints</small></div></div>
-        <div class="orb"><div class="ball" id="prOrb" style="--c:var(--pr)"><span></span></div><div><b class="y" id="prTxt"></b><small>Prayer</small></div></div>
+        <div class="orb"><div class="ball" id="prOrb" style="--c:var(--pr)"><span></span></div><div><b class="y" id="prTxt"></b><small id="prLbl">Prayer</small></div></div>
         <div class="orb" style="flex:.8"><div><b class="o" id="cbTxt"></b><small>Combat lvl</small></div></div>
       </div>
           </div>
     <div class="chat" id="log"></div>
-    <div class="pad">
+    <div class="pad" id="pad">
       <button data-act="attack"><span class="px">Attack</span><small id="atkSub"></small></button>
       <button data-act="cast" id="btnCast"><span class="px" id="castName">Fire Strike</span><small id="castSub"></small></button>
-      <button data-act="pray" id="btnPray"><span class="px">Protect</span><small id="praySub">3 prayer · block next hit</small></button>
+      <button data-act="pray" id="btnPray"><span class="px">Prayers</span><small id="praySub"></small></button>
       <button data-act="eat" id="btnEat"><span class="px">Inventory</span><small id="eatSub"></small></button>
+      <button class="blockbtn" id="blockBtn" hidden><span class="px">BLOCK!</span><small>Critical hit! Tap when the ring meets the circle</small></button>
     </div>
   </section>
 
@@ -146,7 +167,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=n=>Math.floor(Math.random()*(n+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const KEY='coinsScimitarsSave3';
+const KEY='coinsScimitarsSave4';
 
 /* ---------- Metal tiers ---------- */
 const TIERS=[
@@ -181,6 +202,7 @@ altar:()=>`<svg viewBox="0 0 40 40"><rect x="6" y="20" width="28" height="14" fi
 /* ---------- Data ---------- */
 const REQ=[1,1,5,10,20,30,40];       // Attack level to wield / Defence level to wear each tier
 const FOOD=[{k:'shrimps',n:'Shrimps',h:3,p:3,c:'#f08c6a'},{k:'trout',n:'Trout',h:7,p:12,c:'#a8a07a'},{k:'lobster',n:'Lobster',h:12,p:35,c:'#d0421f'},{k:'swordfish',n:'Swordfish',h:14,p:55,c:'#7a8fb8'},{k:'shark',n:'Shark',h:20,p:110,c:'#6d7e88'}];
+const BONE_XP=2.5;                   // bury multiplier on top of XPM
 const BONES={bones:{n:'Bones',xp:4.5},big:{n:'Big bones',xp:15},dragon:{n:'Dragon bones',xp:72}};
 const SPELLS=[{n:'Fire Strike',lv:1,runes:1,base:2,xp:11.5},{n:'Fire Bolt',lv:17,runes:2,base:6,xp:22.5},{n:'Fire Blast',lv:35,runes:3,base:10,xp:34.5}];
 const FOES=[
@@ -199,6 +221,18 @@ const BOSSES=[
  {n:'Green dragon',s:'dragon',c:'#3e9a3a',hp:75,max:10,att:38,def:34,g:320,cave:1,b:'dragon'},
  {n:'Greater demon',s:'demon',c:'#6a0d0d',hp:110,max:13,att:50,def:44,g:500,cave:1,b:'big'},
 ];
+const PRAYERS=[
+ {k:'skin',n:'Thick Skin',lv:1,dr:.5,d:'Defence',ic:'M6 8h28v12c0 8-14 14-14 14S6 28 6 20z'},
+ {k:'clar',n:'Clarity of Thought',lv:3,dr:.5,d:'Accuracy',ic:'M4 20q16-14 32 0-16 14-32 0zM20 14a6 6 0 1 1 0 12 6 6 0 0 1 0-12z'},
+ {k:'str',n:'Burst of Strength',lv:5,dr:.5,d:'Max hit',ic:'M8 30l8-14 6 6 10-16-4 20-6-6-8 10z'},
+ {k:'will',n:'Mystic Will',lv:8,dr:.5,d:'Magic',ic:'M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z'},
+ {k:'prot',n:'Protect from Melee',lv:12,dr:1.5,d:'Damage taken',ic:'M8 6l12 4 12-4v14c0 8-12 14-12 14S8 28 8 20zM14 16l12 12M26 16 14 28'},
+];
+const PPOT={n:'Prayer potion',p:45};
+const FOE_DMG=1.3;                  // monster max-hit multiplier (blocking + prayers offset it)
+const BLOCK={perfect:90,good:200};
+const CRIT_MULT=1.75;                // criticals hit this much harder (1 = top-of-range only)
+const CRIT=.85;                      // hits rolling >= 85% of the attack's max are criticals (blockable)   // timing windows in ms either side of impact
 const RARE=.02, BOSS_RARE=.15;       // chance of a next-tier gear drop
 const checkpoint=f=>Math.floor((f-1)/5)*5+1;
 
@@ -210,7 +244,7 @@ const SK=[
  {k:'att',n:'Attack',c:'#c41a10',d:'Melee accuracy and max hit. Unlocks better scimitars.'},
  {k:'def',n:'Defence',c:'#3d6fd1',d:'Harder to hit. Unlocks better platebodies. Trained by being attacked.'},
  {k:'mag',n:'Magic',c:'#8a4fe0',d:'Spell power. Fire Bolt at 17, Fire Blast at 35.'},
- {k:'pray',n:'Prayer',c:'#e8e0b0',d:'More prayer points, stronger Protect vs bosses. Bury bones to train.'},
+ {k:'pray',n:'Prayer',c:'#e8e0b0',d:'More prayer points; unlocks and strengthens prayers. Bury bones to train.'},
  {k:'hp',n:'Hitpoints',c:'#1e9e2e',d:'Max HP is twice this level. Trained by all combat.'},
 ];
 const SKICON={att:'M10 32C22 26 32 16 34 4 26 14 18 22 8 28z',def:'M6 8h28v12c0 8-14 14-14 14S6 28 6 20z',mag:'M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z',pray:'M20 4v32M10 14h20',hp:'M20 34 6 20a8 8 0 0 1 14-10 8 8 0 0 1 14 10z'};
@@ -218,16 +252,22 @@ const skIcon=s=>`<svg viewBox="0 0 40 40"><path d="${SKICON[s.k]}" fill="${s.k==
 
 /* ---------- State ---------- */
 let P,foe,busy=false,tab='supplies',gained=[];
-const fresh=()=>({sk:{att:0,def:0,mag:0,pray:0,hp:XPT[10]},hp:20,pr:10,coins:25,runes:10,food:{shrimps:4},bones:{},floor:1,maxFloor:1,w:0,a:0,prot:false});
+const fresh=()=>({sk:{att:0,def:0,mag:0,pray:0,hp:XPT[10]},hp:20,pr:10,coins:25,runes:10,food:{shrimps:4},bones:{},floor:1,maxFloor:1,w:0,a:0,act:[],ppot:0});
 const L=k=>lvlOf(P.sk[k]);
 const mhp=()=>L('hp')*2, mpr=()=>8+L('pray')*2;
 const combat=()=>Math.floor(.25*(L('def')+L('hp')+Math.floor(L('pray')/2))+Math.max(.65*L('att'),.4875*L('mag')));
 const eff=(own,sk)=>{let t=own;while(t>0&&L(sk)<REQ[t])t--;return t};
 const EW=()=>eff(P.w,'att'), EA=()=>eff(P.a,'def');
-const pAcc=()=>L('att')+WB[EW()]*2, pMax=()=>1+Math.floor(L('att')/3)+WB[EW()], pDef=()=>L('def')+AB[EA()]*2;
+const on=k=>(P.act||[]).includes(k);
+const bst=()=>.15+(L('pray')>=25?.1:0)+(L('pray')>=45?.1:0);
+const boostF=k=>on(k)?1+bst():1;
+const protPct=()=>foe&&foe.boss?Math.min(.5,.3+L('pray')*.005):Math.min(.7,.5+L('pray')*.005);
+const drain=()=>PRAYERS.filter(p=>on(p.k)).reduce((a,p)=>a+p.dr,0);
+const pAcc=()=>(L('att')+WB[EW()]*2)*boostF('clar');
+const pMax=()=>{const b=1+Math.floor(L('att')/3)+WB[EW()];return on('str')?Math.max(b+1,Math.floor(b*(1+bst()))):b};
+const pDef=()=>(L('def')+AB[EA()]*2)*boostF('skin');
 const spell=()=>[...SPELLS].reverse().find(s=>L('mag')>=s.lv);
-const spellMax=s=>s.base+Math.floor(L('mag')/8);
-const bossBlock=()=>Math.min(1,.5+L('pray')*.015);
+const spellMax=s=>Math.floor((s.base+Math.floor(L('mag')/8))*boostF('will'));
 function addXp(k,amt){
   if(amt<=0)return;
   const before=L(k);P.sk[k]=Math.min(200e6,P.sk[k]+Math.round(amt*XPM*10)/10);const after=L(k);
@@ -274,10 +314,10 @@ function makeFoe(){
   const extra=boss?Math.max(0,f/5-BOSSES.length):Math.max(0,f-b.min);
   const m=boss?1+extra*.35:1+extra*.07;
   const lvl=Math.round((b.att+b.def)/2+b.hp/4);
-  return{...b,boss,lvl,mhp:Math.round(b.hp*m),hp:Math.round(b.hp*m),att:Math.round(b.att*m),def:Math.round(b.def*m),max:Math.round(b.max*(boss?1+extra*.25:1+extra*.04)),g:Math.round(b.g*m)};
+  return{...b,boss,lvl,mhp:Math.round(b.hp*m),hp:Math.round(b.hp*m),att:Math.round(b.att*m),def:Math.round(b.def*m),max:Math.max(1,Math.round(b.max*FOE_DMG*(boss?1+extra*.25:1+extra*.04))),g:Math.round(b.g*m)};
 }
 function startBattle(){
-  foe=makeFoe();P.prot=false;busy=false;gained=[];
+  foe=makeFoe();busy=false;gained=[];
   $('stage').classList.toggle('cave',!!foe.cave||P.floor>10);
   $('foe').className='foe idle';$('foe').innerHTML=S[foe.s](foe.c);
   $('heroSpr').innerHTML=S.hero(EW(),EA());
@@ -289,17 +329,18 @@ function startBattle(){
 function render(){
   top();
   P.hp=Math.min(P.hp,mhp());P.pr=Math.min(P.pr,mpr());
-  $('hpTxt').textContent=`${P.hp}/${mhp()}`;$('prTxt').textContent=`${P.pr}/${mpr()}`;$('cbTxt').textContent=combat();
+  $('hpTxt').textContent=`${P.hp}/${mhp()}`;$('prTxt').textContent=`${Math.ceil(P.pr)}/${mpr()}`;$('cbTxt').textContent=combat();
   $('hpOrb').style.setProperty('--p',100*P.hp/mhp()+'%');$('prOrb').style.setProperty('--p',100*P.pr/mpr()+'%');
   if(foe)$('foeHp').style.width=100*Math.max(0,foe.hp)/foe.mhp+'%';
   const sp=spell();
   $('atkSub').textContent=`${TIERS[EW()].n} scimitar · max ${pMax()}`;
   $('castName').textContent=sp.n;
   $('castSub').textContent=`${sp.runes} fire rune${sp.runes>1?'s':''} · max ${spellMax(sp)} · have ${P.runes}`;
-  $('praySub').textContent=`3 prayer · block ${foe&&foe.boss?Math.round(bossBlock()*100)+'% of ':''}next hit`;
-  $('eatSub').textContent=`${foodCount()} food · eat to heal`;
+  const dr=drain();$('praySub').textContent=dr?`${P.act.length} active · −${dr} per round`:'Toggle prayers (free action)';
+  $('prLbl').textContent=dr?`Prayer −${dr}/rd`:'Prayer';$('prOrb').classList.toggle('lit',!!dr);
+  $('eatSub').textContent=`${foodCount()} food · ${P.ppot||0} prayer pot`;
   document.querySelectorAll('[data-act]').forEach(b=>b.disabled=busy);
-  $('btnCast').disabled=busy||P.runes<sp.runes;$('btnPray').disabled=busy||P.pr<3||P.prot;
+  $('btnCast').disabled=busy||P.runes<sp.runes;
 }
 const roll=(acc,def)=>Math.random()<clamp(.55+(acc-def)*.03,.2,.95);
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
@@ -307,6 +348,7 @@ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.a
 async function act(a){
   if(busy)return;
   if(a==='eat')return invMenu();
+  if(a==='pray')return prayMenu();
   busy=true;render();
   if(a==='attack'){
     anim($('heroSpr'),'lunge');await wait(150);
@@ -316,38 +358,88 @@ async function act(a){
     log(d?`You hit the ${foe.n.toLowerCase()} for ${d}.`:'You miss.');
   }else if(a==='cast'){
     const sp=spell();P.runes-=sp.runes;await wait(150);
-    const hit=roll(L('mag')+6,foe.def);
+    const hit=roll((L('mag')+6)*boostF('will'),foe.def);
     const d=hit?Math.min(1+ri(spellMax(sp)-1),Math.max(0,foe.hp)):0;
     foe.hp-=d;splat(d,d?'':'miss','60%','45%');if(d)anim($('foe'),'flinch');buzz(30);
     addXp('mag',hit?sp.xp/4+2*d:0);addXp('hp',1.33*d);
     log(d?`Your ${sp.n} hits for ${d}.`:`Your ${sp.n} splashes.`,d?'':'b');
-  }else if(a==='pray'){
-    P.pr-=3;P.prot=true;log('You activate Protect. The next hit will be blocked.','b');
   }
   render();await wait(650);
   if(foe.hp<=0)return win();
   await foeTurn();
 }
+function blockCue(heavy){
+  if(window.__autoBlock)return Promise.resolve(window.__autoBlock(heavy));
+  return new Promise(res=>{
+    const T=Math.round(clamp(1100-P.floor*12,650,1100)*(heavy?.7:1));
+    const cue=$('cue'),ring=cue.querySelector('.ring'),bb=$('blockBtn'),st=$('stage');
+    cue.classList.toggle('heavy',heavy);$('cueTxt').textContent=heavy?'Heavy critical!':'Critical!';
+    ring.style.transform='scale(3.2)';cue.hidden=false;bb.hidden=false;
+    const t0=performance.now();let tap=null,done=false;
+    const onTap=e=>{if(tap!==null)return;e.preventDefault();tap=performance.now()-t0;bb.classList.add('pressed');buzz(8)};
+    bb.addEventListener('pointerdown',onTap);st.addEventListener('pointerdown',onTap);
+    const finish=()=>{done=true;bb.removeEventListener('pointerdown',onTap);st.removeEventListener('pointerdown',onTap);
+      cue.hidden=true;bb.hidden=true;bb.classList.remove('pressed');
+      let g='none';if(tap!==null){const d=tap-T;g=Math.abs(d)<=BLOCK.perfect?'perfect':Math.abs(d)<=BLOCK.good?'good':d<0?'early':'late'}
+      res(g)};
+    const frame=()=>{if(done)return;const t=performance.now()-t0;
+      ring.style.transform=`scale(${Math.max(1,3.2-2.2*t/T)})`;
+      if((tap!==null&&t>=T)||t>=T+BLOCK.good)return finish();
+      requestAnimationFrame(frame)};
+    requestAnimationFrame(frame);
+  });
+}
+function blkLabel(t,c){const e=document.createElement('div');e.className='blk';e.textContent=t;e.style.color=c;$('stage').appendChild(e);setTimeout(()=>e.remove(),900)}
 async function foeTurn(){
-  const hit=roll(foe.att,pDef());let d=hit?ri(foe.max):0,blocked=false;
-  if(P.prot){blocked=true;d=foe.boss?Math.round(d*(1-bossBlock())):0;P.prot=false}
+  const heavy=Math.random()<(foe.boss?.25:.1);
+  anim($('foe'),'windup');await wait(250);
+  const cmax=Math.round(foe.max*(heavy?1.5:1));
+  let d=roll(foe.att,pDef())?ri(cmax):0;
+  if(heavy&&d)d=Math.max(d,Math.ceil(foe.max*.6));
+  const hit=d>0;                     // a 0-damage roll counts as a miss
+  const crit=hit&&d>=Math.max(2,Math.ceil(cmax*CRIT));   // only criticals can be blocked
+  if(crit)d=Math.round(d*CRIT_MULT);
+  const grade=crit?await blockCue(heavy):'skip';
+  const raw=d;
+  const red=grade==='perfect'?(heavy?.65:.9):grade==='good'?(heavy?.3:.5):0;
+  d=Math.floor(d*(1-red));
+  if(d&&on('prot'))d=Math.floor(d*(1-protPct()));
   d=Math.min(d,P.hp);P.hp-=d;
-  anim($('heroSpr'),'lunge');splat(d,d?'':'miss','18%','62%');buzz(d?35:10);
-  addXp('def',d?4*d:3);
-  if(blocked)log(foe.boss&&d?`Your prayer absorbs most of the blow. You take ${d}.`:'Your prayer blocks the attack.','b');
-  else log(d?`The ${foe.n.toLowerCase()} hits you for ${d}.`:`The ${foe.n.toLowerCase()} misses you.`,d?'r':'');
+  ({perfect:()=>blkLabel('Perfect block!','#ffff00'),good:()=>blkLabel('Blocked','#9fe8ff'),early:()=>blkLabel('Too early','#ff8a7a'),late:()=>blkLabel('Too late','#ff8a7a'),none:()=>blkLabel('Critical!','#ff5a4f')}[grade]||(()=>{}))();
+  anim($('heroSpr'),'lunge');splat(d,crit&&grade!=='perfect'?'crit':d?'':'miss','18%','62%');buzz(crit?60:d?35:10);
+  addXp('def',(d?4*d:3)+(grade==='perfect'?4:grade==='good'?2:0));
+  const who=`The ${foe.n.toLowerCase()}`;
+  if(!hit)log(`${who} misses you.`);
+  else if(raw>d)log(`${who} ${crit?'lands a critical hit':'hits'}: ${raw} reduced to ${d}${red?' by your block':''}${on('prot')?' and prayer':''}.`,'b');
+  else log(`${who} ${crit?`lands a critical hit for ${d}!`:`hits you for ${d}.`}`,'r');
+  const dr=drain();
+  if(dr){P.pr=Math.max(0,P.pr-dr);if(P.pr<=0){P.act=[];log('You have run out of prayer points.','r')}}
   busy=false;render();save();
   if(P.hp<=0){await wait(500);lose()}
   else if(P.hp<=mhp()*.3&&foodCount())log('Your hitpoints are low. Eat something!','r');
 }
+function prayMenu(){
+  const pl=L('pray');
+  modal(`<b class="px y" style="font-size:22px">Prayers <span style="font-size:15px;color:var(--parch)">${Math.ceil(P.pr)}/${mpr()} pts</span></b>
+  <div class="prgrid">${PRAYERS.map(p=>{const ok=pl>=p.lv,act=on(p.k);
+    const eff=p.k==='prot'?`−${Math.round(protPct()*100)}% ${p.d.toLowerCase()}`:`+${Math.round(bst()*100)}% ${p.d.toLowerCase()}`;
+    return `<button data-i="${p.k}" aria-pressed="${act}" ${ok&&P.pr>0?'':'disabled'}><span class="ic"><svg viewBox="0 0 40 40"><path d="${p.ic}" fill="${ok?'#e8e0b0':'#555'}" stroke="#000" stroke-width="1.5"/></svg></span><b>${p.n}</b>${ok?`${eff}<br>−${p.dr} pts/round`:`<span class="req">Prayer ${p.lv}</span>`}</button>`}).join('')}</div>
+  <p class="center" style="font-size:13px">Toggling is free. Active prayers drain points each enemy turn.</p>
+  <button data-i="x"><span class="px">Done</span></button>`,b=>{
+    const k=b.dataset.i;if(k==='x'){closeModal();return}
+    P.act=on(k)?P.act.filter(x=>x!==k):[...P.act,k];render();save();prayMenu();
+  });
+}
 function invMenu(){
   const items=FOOD.filter(f=>P.food[f.k]);
   modal(`<b class="px y" style="font-size:22px">Inventory</b>
-  <div class="inv">${items.map(f=>`<button data-i="${f.k}"><span class="ct">${P.food[f.k]}</span><span class="ic">${S.fish(f.c)}</span>${f.n}<br>+${f.h}</button>`).join('')||'<p class="center" style="grid-column:1/-1">No food left.</p>'}</div>
+  <div class="inv">${P.ppot?`<button data-i="ppot"><span class="ct">${P.ppot}</span><span class="ic">${S.potion()}</span>Prayer pot<br>+${7+Math.floor(L('pray')/4)}</button>`:''}${items.map(f=>`<button data-i="${f.k}"><span class="ct">${P.food[f.k]}</span><span class="ic">${S.fish(f.c)}</span>${f.n}<br>+${f.h}</button>`).join('')||(P.ppot?'':'<p class="center" style="grid-column:1/-1">No food left.</p>')}</div>
   <p class="center" style="font-size:13px">Bones (${boneCount()}) can be buried at the campfire.</p>
   <button data-i="x"><span class="px">Close</span></button>`,async b=>{
     const k=b.dataset.i;closeModal();if(k==='x')return;
-    const f=FOOD.find(x=>x.k===k);busy=true;
+    busy=true;
+    if(k==='ppot'){P.ppot--;const g=Math.min(mpr()-P.pr,7+Math.floor(L('pray')/4));P.pr+=g;blkLabel('+'+Math.round(g)+' prayer','#7fe9f5');log('You drink some of your prayer potion.','b');render();await wait(600);return foeTurn()}
+    const f=FOOD.find(x=>x.k===k);
     P.food[k]--;if(!P.food[k])delete P.food[k];
     const h=Math.min(mhp()-P.hp,f.h);P.hp+=h;splat(h,'heal','18%','62%');
     log(`You eat the ${f.n.toLowerCase()}. It heals some health.`,'g');
@@ -361,6 +453,7 @@ async function win(){
   let drop=`, ${BONES[foe.b].n.toLowerCase()}`;
   if(Math.random()<.35){const f=FOOD[Math.min(FOOD.length-1,Math.floor(P.floor/4))];P.food[f.k]=(P.food[f.k]||0)+1;drop+=`, ${f.n.toLowerCase()}`}
   if(Math.random()<.3){const r=2+ri(3);P.runes+=r;drop+=`, ${r} fire runes`}
+  if(P.floor>=4&&Math.random()<(foe.boss?.6:.1)){P.ppot=(P.ppot||0)+1;drop+=', prayer potion'}
   log(`The ${foe.n.toLowerCase()} dies. Loot: ${foe.g} coins${drop}.`,'g');
   const f=P.floor;if(f>=P.maxFloor)P.maxFloor=f+1;P.floor=Math.min(f+1,P.maxFloor);best(Math.max(best(),f));
   let rare='';
@@ -383,12 +476,13 @@ function lose(){
   const units=[];
   for(const f of FOOD)for(let n=0;n<(P.food[f.k]||0);n++)units.push({k:f.k,v:f.p});
   for(let n=0;n<P.runes;n++)units.push({k:'runes',v:4});
+  for(let n=0;n<(P.ppot||0);n++)units.push({k:'ppot',v:PPOT.p});
   units.sort((a,b)=>b.v-a.v);
   const kept=units.slice(0,3),lostItems=units.length-kept.length+boneCount(),lostCoins=P.coins;
-  P.food={};P.runes=0;P.bones={};P.coins=0;
-  for(const u of kept){if(u.k==='runes')P.runes++;else P.food[u.k]=(P.food[u.k]||0)+1}
-  const keptTxt=kept.length?kept.map(u=>u.k==='runes'?'fire rune':FOOD.find(f=>f.k===u.k).n.toLowerCase()).join(', '):'nothing';
-  const died=P.floor;P.floor=checkpoint(died);P.hp=mhp();P.pr=mpr();P.prot=false;P.rested=true;save();
+  P.food={};P.runes=0;P.ppot=0;P.bones={};P.coins=0;
+  for(const u of kept){if(u.k==='runes')P.runes++;else if(u.k==='ppot')P.ppot++;else P.food[u.k]=(P.food[u.k]||0)+1}
+  const keptTxt=kept.length?kept.map(u=>u.k==='runes'?'fire rune':u.k==='ppot'?'prayer potion':FOOD.find(f=>f.k===u.k).n.toLowerCase()).join(', '):'nothing';
+  const died=P.floor;P.floor=checkpoint(died);P.hp=mhp();P.pr=mpr();P.act=[];P.rested=true;save();
   modal(`<b class="px" style="font-size:28px;color:#e33;text-shadow:1px 1px 0 #000;text-align:center">You have died.</b>
   <p class="center">You keep your skills, your equipment and your 3 most valuable items (${keptTxt}).</p>
   <p class="center" style="color:#ff8a7a">Lost: ${lostCoins.toLocaleString()} coins and ${lostItems} other item${lostItems===1?'':'s'}.</p>
@@ -398,12 +492,13 @@ function lose(){
 
 /* ---------- Camp ---------- */
 function supplies(){
-  const bxp=Object.entries(P.bones).reduce((a,[k,n])=>a+BONES[k].xp*n*XPM,0);
+  const bxp=Object.entries(P.bones).reduce((a,[k,n])=>a+BONES[k].xp*n*XPM*BONE_XP,0);
   return[
    {k:'bury',ic:S.bone(),n:'Bury all bones',d:boneCount()?`${boneCount()} bones · +${Math.round(bxp)} Prayer XP`:'No bones to bury',p:0,dis:!boneCount()},
    {k:'altar',ic:S.altar(),n:'Pray at the altar',d:`Restore prayer to ${mpr()}`,p:0,dis:P.pr>=mpr()},
    ...FOOD.filter((f,i)=>i<=Math.floor(P.floor/4)+1).map(f=>({k:'f:'+f.k,ic:S.fish(f.c),n:f.n,d:`Heals ${f.h} · have ${P.food[f.k]||0}`,p:f.p})),
    {k:'runes',ic:S.rune(),n:'Fire runes ×10',d:`Have ${P.runes}`,p:40},
+   {k:'ppot',ic:S.potion(),n:PPOT.n,d:`Restores ${7+Math.floor(L('pray')/4)} prayer · have ${P.ppot||0}`,p:PPOT.p},
   ];
 }
 function smith(){
@@ -437,10 +532,11 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 function buy(k){
   const it=[...supplies(),...smith()].find(i=>i.k===k);if(!it||it.dis||P.coins<it.p)return;
   P.coins-=it.p;buzz(15);gained=[];
-  if(k==='bury'){for(const[b,n]of Object.entries(P.bones))addXp('pray',BONES[b].xp*n);P.bones={};
+  if(k==='bury'){for(const[b,n]of Object.entries(P.bones))addXp('pray',BONES[b].xp*n*BONE_XP);P.bones={};
     if(gained.length){save();camp();return modal(`<b class="px y" style="font-size:22px;text-align:center">Congratulations, you just advanced a Prayer level!</b><p class="center">Your Prayer level is now ${L('pray')}. Max prayer points: ${mpr()}.</p><button data-i="ok"><span class="px">Click here to continue</span></button>`,()=>closeModal())}}
   else if(k==='altar')P.pr=mpr();
   else if(k==='runes')P.runes+=10;
+  else if(k==='ppot')P.ppot=(P.ppot||0)+1;
   else if(k.startsWith('f:')){const f=k.slice(2);P.food[f]=(P.food[f]||0)+1}
   else if(k==='w')P.w++;
   else if(k==='a')P.a++;
