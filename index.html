@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2b2418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scimitars">
+<title>Coins &amp; Scimitars</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a nostalgic 2000s browser MMO, chunky and earnest.
+   IDEA: the old stone-framed game client: beveled brown panels, parchment chatbox, yellow text.
+   PICTURE: the battle scene with the monster large, red and blue hitsplats, HP and prayer orbs.
+   COLOUR and TYPE: stone brown, parchment, pure yellow labels with black drop shadow; Pixelify Sans + Figtree.
+   LAYOUT: scene, orbs, chatbox, 2x2 command pad in thumb reach. */
+:root{color-scheme:dark;--bg:#1b160f;--st:#4a4034;--st2:#5b4f40;--dk:#2b2418;--hi:#776a55;--yel:#ffff00;--org:#ff981f;--ink:#f1e7d0;--parch:#d8c9a3;--parch2:#c7b689;--txt:#1a1208;--blue:#0b2b9e;--hp:#c41a10;--pr:#1fb6c9;--xp:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#120e09 repeating-linear-gradient(45deg,#16110b 0 6px,#120e09 6px 12px);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.px{font-family:"Pixelify Sans",Figtree,monospace}
+.y{color:var(--yel);text-shadow:1px 1px 0 #000}
+.o{color:var(--org);text-shadow:1px 1px 0 #000}
+.panel{background:linear-gradient(var(--st2),var(--st));border:2px solid #000;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--dk);border-radius:6px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;gap:8px;font-size:15px}
+.top b{font-size:19px}
+.screen{flex:1;display:none;flex-direction:column;gap:8px;min-height:0}
+.screen.on{display:flex}
+.stage{position:relative;flex:1 1 42%;min-height:200px;overflow:hidden;border:3px solid #000;border-radius:6px;box-shadow:inset 0 0 0 2px var(--hi);background:linear-gradient(#5f8fc4 0,#9cc3e0 46%,#5d8a3a 46%,#476e2c 100%)}
+.stage.cave{background:linear-gradient(#2a2420 0,#3b332b 46%,#4a4036 46%,#2f2820 100%)}
+.stage::before{content:"";position:absolute;left:0;right:0;top:46%;height:12px;background:repeating-linear-gradient(90deg,#3c5f24 0 10px,#57833a 10px 20px);opacity:.6}
+.stage.cave::before{background:repeating-linear-gradient(90deg,#241e19 0 14px,#3a3129 14px 28px)}
+.foe{position:absolute;left:58%;bottom:12%;width:min(50%,210px);transform:translateX(-50%);z-index:2}
+.foe svg,.hero svg{width:100%;height:auto;display:block}
+.hero{position:absolute;left:4%;bottom:5%;width:27%;max-width:110px;z-index:3}
+.foename{position:absolute;top:8px;left:10px;right:10px;z-index:4;text-align:center}
+.foename b{font-size:18px}
+.hpbar{height:9px;width:min(70%,240px);margin:3px auto 0;background:#c41a10;border:1px solid #000}
+.hpbar i{display:block;height:100%;background:#00c800;transition:width .3s}
+.splat{position:absolute;z-index:6;width:38px;height:34px;display:grid;place-items:center;font:700 18px "Pixelify Sans",monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none;transform:translate(-50%,-50%);animation:sp 1s forwards}
+.splat::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c,#c41a10);clip-path:polygon(50% 0,63% 18%,88% 8%,82% 33%,100% 50%,82% 67%,88% 92%,63% 82%,50% 100%,37% 82%,12% 92%,18% 67%,0 50%,18% 33%,12% 8%,37% 18%)}
+.splat.heal{--c:#1e9e2e}.splat.miss{--c:#1a3fd0}
+@keyframes sp{0%{transform:translate(-50%,-50%) scale(.4)}15%{transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%)}}
+.lunge{animation:lunge .3s}@keyframes lunge{50%{transform:translateX(30%)}}
+.flinch{animation:fl .3s}@keyframes fl{50%{transform:translateX(calc(-50% + 10px))}}
+.die{animation:die .7s forwards}@keyframes die{to{opacity:0;transform:translateX(-50%) translateY(20px) rotate(12deg)}}
+.idle svg{animation:idle 1.8s steps(2) infinite}@keyframes idle{50%{transform:translateY(-3px)}}
+.orbs{display:flex;gap:8px;padding:8px;align-items:center}
+.orb{display:flex;align-items:center;gap:6px;flex:1}
+.orb .ball{width:42px;height:42px;border-radius:50%;border:3px solid #000;box-shadow:inset 0 0 0 2px #8a7a5e;background:conic-gradient(var(--c) var(--p,100%),#211b13 0);flex:none;display:grid;place-items:center}
+.orb .ball span{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35)}
+.orb b{font:700 17px "Pixelify Sans",monospace;font-variant-numeric:tabular-nums}
+.orb small{display:block;font-size:12px;color:var(--parch)}
+.sk{display:grid;grid-template-columns:40px 1fr auto;gap:4px 10px;align-items:center;padding:10px 12px}.sk .ic{width:40px;height:40px;grid-row:span 2}.sk .lv{font:700 22px "Pixelify Sans",monospace;color:var(--yel);text-shadow:1px 1px 0 #000;grid-row:span 2;text-align:right;white-space:nowrap}.sk .lv small{font-size:14px;color:var(--parch);display:inline}.sk .bar{grid-column:2;height:7px;background:#211b13;border:1px solid #000;border-radius:3px;overflow:hidden}.sk .bar i{display:block;height:100%}.sk p{margin:0;font-size:13px;color:var(--parch)}.req{color:#ff6a5a}.floorpick{display:grid;grid-template-columns:58px 1fr 58px;gap:8px}
+.xpline{height:6px;background:#211b13;border:1px solid #000;margin:0 8px 8px;border-radius:3px;overflow:hidden}
+.xpline i{display:block;height:100%;background:var(--xp);transition:width .4s}
+.chat{background:linear-gradient(var(--parch),var(--parch2));border:3px solid #000;box-shadow:inset 0 0 0 2px #8a7a5e;border-radius:6px;padding:6px 10px;height:88px;overflow:hidden;font-size:15px;color:var(--txt);display:flex;flex-direction:column;justify-content:flex-end}
+.chat p{margin:0;opacity:.7}.chat p:last-child{opacity:1}
+.chat .r{color:#9b0000}.chat .b{color:var(--blue)}.chat .g{color:#006400}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:var(--ink);background:linear-gradient(var(--st2),var(--st));border:2px solid #000;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--dk);border-radius:6px;min-height:58px;padding:6px 10px;cursor:pointer;touch-action:manipulation;text-align:center}
+button:active{box-shadow:inset -2px -2px 0 var(--hi),inset 2px 2px 0 var(--dk);transform:translateY(1px)}
+button:disabled{filter:grayscale(.8) brightness(.7)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+button .px{font-size:19px;display:block;color:var(--org);text-shadow:1px 1px 0 #000}
+button small{display:block;font-size:13px;color:var(--parch)}
+.list{display:grid;gap:8px;overflow:auto;padding-bottom:2px}
+.item{display:flex;align-items:center;gap:10px;text-align:left}
+.item .ic{width:40px;height:40px;flex:none}
+.item .nm{flex:1}
+.price{color:var(--yel);text-shadow:1px 1px 0 #000;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:6px}
+.tabs button{min-height:42px;flex:1;padding:4px}
+.tabs button[aria-pressed=true]{background:linear-gradient(#7a3a20,#5a2a14)}
+.title{font-size:40px;line-height:1.05;margin:4px 0 0;text-align:center}
+.center{text-align:center;margin:2px 0;color:var(--parch)}
+.camptop{display:flex;align-items:center;gap:12px;padding:10px}
+.camptop .h{width:76px;flex:none}
+.eq{font-size:14px;color:var(--parch)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.modal .panel{width:100%;max-width:380px;display:grid;gap:8px;padding:14px}
+.inv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.inv button{min-height:72px;padding:4px;font-size:12px;position:relative}
+.inv button .ic{width:36px;height:36px;margin:0 auto;display:block}
+.inv .ct{position:absolute;top:3px;left:5px;color:var(--yel);text-shadow:1px 1px 0 #000;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top panel"><b class="px y">Coins &amp; Scimitars</b><span class="px o" id="floorChip"></span><span class="px y" id="goldChip"></span></div>
+
+  <section class="screen on" id="sTitle">
+    <div class="stage" style="flex:1"><div class="foe idle" id="titleArt"></div><div class="hero" id="titleHero"></div></div>
+    <h1 class="title px y">Coins &amp; Scimitars</h1>
+    <p class="center">Fight your way down from chickens to dragons. Upgrade bronze to rune.</p>
+    <p class="center" id="bestLine"></p>
+    <button id="btnContinue" hidden><span class="px">Continue</span><small id="contInfo"></small></button>
+    <button id="btnNew"><span class="px">New adventurer</span><small>Start with a bronze scimitar and some shrimps</small></button>
+  </section>
+
+  <section class="screen" id="sBattle">
+    <div class="stage" id="stage">
+      <div class="foename"><b class="px y" id="foeName"></b> <span class="px" id="foeLvl" style="color:#0f0;text-shadow:1px 1px 0 #000"></span><div class="hpbar"><i id="foeHp"></i></div></div>
+      <div class="foe idle" id="foe"></div>
+      <div class="hero" id="heroSpr"></div>
+    </div>
+    <div class="panel">
+      <div class="orbs">
+        <div class="orb"><div class="ball" id="hpOrb" style="--c:var(--hp)"><span></span></div><div><b class="y" id="hpTxt"></b><small>Hitpoints</small></div></div>
+        <div class="orb"><div class="ball" id="prOrb" style="--c:var(--pr)"><span></span></div><div><b class="y" id="prTxt"></b><small>Prayer</small></div></div>
+        <div class="orb" style="flex:.8"><div><b class="o" id="cbTxt"></b><small>Combat lvl</small></div></div>
+      </div>
+          </div>
+    <div class="chat" id="log"></div>
+    <div class="pad">
+      <button data-act="attack"><span class="px">Attack</span><small id="atkSub"></small></button>
+      <button data-act="cast" id="btnCast"><span class="px" id="castName">Fire Strike</span><small id="castSub"></small></button>
+      <button data-act="pray" id="btnPray"><span class="px">Protect</span><small id="praySub">3 prayer · block next hit</small></button>
+      <button data-act="eat" id="btnEat"><span class="px">Inventory</span><small id="eatSub"></small></button>
+    </div>
+  </section>
+
+  <section class="screen" id="sCamp">
+    <div class="panel camptop"><div class="h" id="campHero"></div><div><b class="px y" style="font-size:22px">General Store</b><div class="eq" id="campStats"></div><div class="eq" id="campEq"></div></div></div>
+    <div class="tabs" id="tabs"><button data-t="supplies" aria-pressed="true"><span class="px" style="font-size:16px">Supplies</span></button><button data-t="smith" aria-pressed="false"><span class="px" style="font-size:16px">Smithy</span></button><button data-t="skills" aria-pressed="false"><span class="px" style="font-size:16px">Skills</span></button></div>
+    <div class="list" id="shop"></div>
+    <div class="floorpick"><button id="fDown" aria-label="Easier floor"><span class="px">−</span></button><button id="btnNext"><span class="px" id="nextName">Fight</span><small id="nextInfo"></small></button><button id="fUp" aria-label="Deeper floor"><span class="px">+</span></button></div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="panel" id="modalBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=n=>Math.floor(Math.random()*(n+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const KEY='coinsScimitarsSave3';
+
+/* ---------- Metal tiers ---------- */
+const TIERS=[
+ {n:'Bronze',c:'#b0703a',d:'#6e4220'},{n:'Iron',c:'#7c7b80',d:'#46454a'},{n:'Steel',c:'#b9bcc4',d:'#6f737c'},
+ {n:'Black',c:'#3a3a40',d:'#18181c'},{n:'Mithril',c:'#5459a8',d:'#2c2f66'},{n:'Adamant',c:'#4f8a5c',d:'#29513a'},{n:'Rune',c:'#4fb0cc',d:'#226277'}];
+const WB=[1,2,3,4,6,8,11];          // weapon bonus (accuracy + max hit)
+const AB=[0,2,4,6,8,11,15];         // armour bonus (defence)
+const PRICE=[0,60,150,320,600,1100,2000];
+
+/* ---------- Sprites ---------- */
+const sh=w=>`<ellipse cx="32" cy="60" rx="${w}" ry="3.5" fill="#000" opacity=".35"/>`;
+const S={
+chicken:()=>`<svg viewBox="0 0 64 64">${sh(14)}<path d="M28 56v-6M36 56v-6" stroke="#e8a000" stroke-width="2.5"/><ellipse cx="32" cy="40" rx="16" ry="12" fill="#f4efe2"/><path d="M18 36q-8-4-6-12 6 4 10 6z" fill="#e3dccb"/><circle cx="42" cy="26" r="8" fill="#f4efe2"/><path d="M40 17q2-5 5 0 2-4 4 1-2 2-9-1z" fill="#d62a1a"/><path d="M49 26l6 2-6 2z" fill="#e8a000"/><circle cx="44" cy="24" r="1.6" fill="#000"/><path d="M47 31q1 4-2 4" fill="#d62a1a"/></svg>`,
+rat:()=>`<svg viewBox="0 0 64 64">${sh(18)}<path d="M10 50q-8-6-2-14" stroke="#c48a8a" stroke-width="2.5" fill="none"/><ellipse cx="30" cy="46" rx="20" ry="11" fill="#6d5a4a"/><path d="M40 44q12-10 18 2-6 6-18 4z" fill="#6d5a4a"/><circle cx="44" cy="36" r="5" fill="#c48a8a"/><circle cx="50" cy="42" r="1.8" fill="#e00"/><circle cx="58" cy="47" r="1.5" fill="#c48a8a"/><path d="M24 56v-3M36 56v-3" stroke="#c48a8a" stroke-width="3"/></svg>`,
+cow:()=>`<svg viewBox="0 0 64 64">${sh(22)}<rect x="12" y="50" width="5" height="9" fill="#e9e4d8"/><rect x="38" y="50" width="5" height="9" fill="#e9e4d8"/><rect x="8" y="30" width="40" height="22" rx="8" fill="#f2ede0"/><path d="M14 32q8 2 8 10t-8 8zM34 34q8 0 10 6l-6 6q-6-4-4-12z" fill="#2a2420"/><rect x="40" y="22" width="18" height="18" rx="6" fill="#f2ede0"/><rect x="44" y="32" width="14" height="9" rx="4" fill="#e7a7a0"/><path d="M42 22l-4-6M56 22l4-6" stroke="#d8cfa8" stroke-width="3"/><circle cx="46" cy="28" r="1.8" fill="#000"/><circle cx="54" cy="28" r="1.8" fill="#000"/></svg>`,
+goblin:c=>`<svg viewBox="0 0 64 64">${sh(16)}<rect x="22" y="40" width="20" height="16" rx="4" fill="#7b5a34"/><path d="M8 20l14 8v6zM56 20l-14 8v6z" fill="${c}"/><circle cx="32" cy="29" r="13" fill="${c}"/><circle cx="27" cy="28" r="2.6" fill="#fe0"/><circle cx="37" cy="28" r="2.6" fill="#fe0"/><path d="M26 36h12l-2 2-2-2-2 2-2-2-2 2z" fill="#fff"/><path d="M48 54 54 30" stroke="#6b4a2a" stroke-width="4"/><path d="M50 30h8l-4-8z" fill="#888"/></svg>`,
+skeleton:()=>`<svg viewBox="0 0 64 64">${sh(16)}<rect x="29" y="38" width="6" height="18" fill="#e9e2cf"/><path d="M21 42h22M22 48h20M24 54h16" stroke="#e9e2cf" stroke-width="3"/><path d="M16 22a16 16 0 0 1 32 0v6l-5 5v4H21v-4l-5-5z" fill="#e9e2cf"/><circle cx="26" cy="25" r="4.5" fill="#1a140d"/><circle cx="38" cy="25" r="4.5" fill="#1a140d"/><path d="M30 32l2-4 2 4z" fill="#1a140d"/><path d="M50 56 44 24" stroke="#8a8a90" stroke-width="3"/><path d="M42 26h6" stroke="#6b4a2a" stroke-width="3"/></svg>`,
+giant:c=>`<svg viewBox="0 0 64 64">${sh(20)}<rect x="20" y="46" width="9" height="12" fill="#5a4630"/><rect x="35" y="46" width="9" height="12" fill="#5a4630"/><rect x="16" y="24" width="32" height="26" rx="8" fill="${c}"/><rect x="18" y="38" width="28" height="9" fill="#7b5a34"/><circle cx="32" cy="16" r="10" fill="${c}"/><circle cx="28" cy="15" r="1.8" fill="#000"/><circle cx="36" cy="15" r="1.8" fill="#000"/><path d="M27 21q5 3 10 0" stroke="#000" stroke-width="1.5" fill="none"/><path d="M52 52 58 20" stroke="#6b4a2a" stroke-width="6" stroke-linecap="round"/><circle cx="58" cy="18" r="5" fill="#6b4a2a"/></svg>`,
+demon:c=>`<svg viewBox="0 0 64 64">${sh(20)}<path d="M4 18 20 28v10zM60 18 44 28v10z" fill="#3a0d0d"/><rect x="22" y="44" width="8" height="14" fill="${c}"/><rect x="34" y="44" width="8" height="14" fill="${c}"/><path d="M18 26h28l-4 22H22z" fill="${c}"/><circle cx="32" cy="18" r="10" fill="${c}"/><path d="M24 12 20 2l8 6zM40 12l4-10-8 6z" fill="#ddd2b0"/><path d="M27 17l4 2-4 1zM37 17l-4 2 4 1z" fill="#fe0"/><path d="M28 24h8l-4 3z" fill="#fff"/></svg>`,
+dragon:c=>`<svg viewBox="0 0 64 64">${sh(26)}<path d="M2 32 18 16l6 16zM62 32 46 16l-6 16z" fill="${c}" opacity=".75"/><path d="M14 58c0-18 6-30 18-30s18 12 18 30z" fill="${c}"/><path d="M24 46h16M26 52h12" stroke="#000" opacity=".25" stroke-width="3"/><path d="M18 22c0-10 6-16 14-16s14 6 14 16-6 14-14 14-14-4-14-14z" fill="${c}"/><path d="M20 10 14 0l10 6zM44 10 50 0l-10 6z" fill="#e9e2cf"/><path d="M23 18l7 3-7 2zM41 18l-7 3 7 2z" fill="#f20"/><path d="M25 30q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/></svg>`,
+hero:(w,a)=>{const W=TIERS[w],A=TIERS[a];return `<svg viewBox="0 0 64 64">${sh(16)}<rect x="21" y="42" width="8" height="15" fill="${A.d}"/><rect x="33" y="42" width="8" height="15" fill="${A.d}"/><path d="M17 26h28l-3 18H20z" fill="${A.c}"/><path d="M19 26h10v18h-9z" fill="#fff" opacity=".18"/><path d="M17 26h28" stroke="${A.d}" stroke-width="3"/><circle cx="31" cy="16" r="10" fill="${A.c}"/><rect x="24" y="14" width="14" height="3" fill="#120d08"/><path d="M31 6v20" stroke="${A.d}" stroke-width="2"/><path d="M45 40C52 34 56 22 54 10c-4 10-8 18-13 24z" fill="${W.c}" stroke="${W.d}" stroke-width="1.5"/><rect x="40" y="37" width="10" height="3" fill="#6b4a2a" transform="rotate(-35 45 38)"/><path d="M8 28h12v13c0 4-6 7-6 7s-6-3-6-7z" fill="${A.c}" stroke="${A.d}" stroke-width="2"/><path d="M14 31v13M10 36h8" stroke="#c41a10" stroke-width="2"/></svg>`},
+/* item icons */
+fish:c=>`<svg viewBox="0 0 40 40"><path d="M4 20q12-12 26-2l6-6v16l-6-6Q16 32 4 20z" fill="${c}" stroke="#000" stroke-width="1.5"/><circle cx="10" cy="18" r="1.6" fill="#000"/></svg>`,
+rune:()=>`<svg viewBox="0 0 40 40"><path d="M8 10q12-6 24 0v20q-12 6-24 0z" fill="#9a9a96" stroke="#000" stroke-width="1.5"/><path d="M20 12q6 8 0 16-6-8 0-16z" fill="#f2380e"/></svg>`,
+potion:()=>`<svg viewBox="0 0 40 40"><rect x="16" y="4" width="8" height="8" fill="#8a6a40" stroke="#000"/><path d="M14 12h12l4 8v12q-10 6-20 0V20z" fill="#2ec9c9" stroke="#000" stroke-width="1.5"/></svg>`,
+scim:t=>`<svg viewBox="0 0 40 40"><path d="M10 32C22 26 32 16 34 4 26 14 18 22 8 28z" fill="${TIERS[t].c}" stroke="#000" stroke-width="1.5"/><path d="M6 26l8 8" stroke="#6b4a2a" stroke-width="3.5"/></svg>`,
+plate:t=>`<svg viewBox="0 0 40 40"><path d="M6 10l8-4h12l8 4-3 8h-3v16H12V18H9z" fill="${TIERS[t].c}" stroke="#000" stroke-width="1.5"/><path d="M14 6q6 6 12 0" stroke="${TIERS[t].d}" stroke-width="2" fill="none"/></svg>`,
+bone:()=>`<svg viewBox="0 0 40 40"><path d="M10 8a4 4 0 0 1 6 4l12 12a4 4 0 1 1 2 6 4 4 0 1 1-6 2L12 20a4 4 0 1 1-6-2 4 4 0 1 1 4-10z" fill="#ece4cf" stroke="#000" stroke-width="1.5"/></svg>`,
+altar:()=>`<svg viewBox="0 0 40 40"><rect x="6" y="20" width="28" height="14" fill="#8a8478" stroke="#000" stroke-width="1.5"/><rect x="4" y="16" width="32" height="5" fill="#bdb6a6" stroke="#000"/><path d="M20 4v10M15 8h10" stroke="#ffe066" stroke-width="2.5"/></svg>`,
+};
+
+/* ---------- Data ---------- */
+const REQ=[1,1,5,10,20,30,40];       // Attack level to wield / Defence level to wear each tier
+const FOOD=[{k:'shrimps',n:'Shrimps',h:3,p:3,c:'#f08c6a'},{k:'trout',n:'Trout',h:7,p:12,c:'#a8a07a'},{k:'lobster',n:'Lobster',h:12,p:35,c:'#d0421f'},{k:'swordfish',n:'Swordfish',h:14,p:55,c:'#7a8fb8'},{k:'shark',n:'Shark',h:20,p:110,c:'#6d7e88'}];
+const BONES={bones:{n:'Bones',xp:4.5},big:{n:'Big bones',xp:15},dragon:{n:'Dragon bones',xp:72}};
+const SPELLS=[{n:'Fire Strike',lv:1,runes:1,base:2,xp:11.5},{n:'Fire Bolt',lv:17,runes:2,base:6,xp:22.5},{n:'Fire Blast',lv:35,runes:3,base:10,xp:34.5}];
+const FOES=[
+ {n:'Chicken',s:'chicken',hp:4,max:1,att:1,def:1,g:2,min:1,max_f:4,b:'bones'},
+ {n:'Giant rat',s:'rat',hp:6,max:2,att:3,def:2,g:3,min:1,max_f:6,b:'bones'},
+ {n:'Cow',s:'cow',hp:9,max:2,att:3,def:3,g:5,min:2,max_f:7,b:'bones'},
+ {n:'Goblin',s:'goblin',c:'#6aa84f',hp:8,max:2,att:5,def:4,g:7,min:2,max_f:9,b:'bones'},
+ {n:'Skeleton',s:'skeleton',hp:14,max:3,att:10,def:8,g:12,min:6,max_f:14,cave:1,b:'bones'},
+ {n:'Hill giant',s:'giant',c:'#c99a72',hp:22,max:4,att:14,def:12,g:20,min:7,max_f:16,b:'big'},
+ {n:'Moss giant',s:'giant',c:'#6f8f4a',hp:32,max:6,att:22,def:20,g:32,min:11,b:'big'},
+ {n:'Lesser demon',s:'demon',c:'#a8231a',hp:44,max:8,att:32,def:28,g:50,min:16,cave:1,b:'bones'},
+];
+const BOSSES=[
+ {n:'Goblin warlord',s:'goblin',c:'#2f6b2a',hp:22,max:3,att:9,def:8,g:60,b:'big'},
+ {n:'Giant chieftain',s:'giant',c:'#a8804f',hp:45,max:7,att:24,def:20,g:150,b:'big'},
+ {n:'Green dragon',s:'dragon',c:'#3e9a3a',hp:75,max:10,att:38,def:34,g:320,cave:1,b:'dragon'},
+ {n:'Greater demon',s:'demon',c:'#6a0d0d',hp:110,max:13,att:50,def:44,g:500,cave:1,b:'big'},
+];
+const RARE=.02, BOSS_RARE=.15;       // chance of a next-tier gear drop
+const checkpoint=f=>Math.floor((f-1)/5)*5+1;
+
+/* ---------- Skills (classic 1–99 XP curve) ---------- */
+const XPM=1.5;                         // global XP multiplier, raise for faster leveling
+const XPT=[0,0];{let pts=0;for(let l=1;l<99;l++){pts+=Math.floor(l+300*Math.pow(2,l/7));XPT[l+1]=Math.floor(pts/4)}}
+const lvlOf=xp=>{let l=1;while(l<99&&XPT[l+1]<=xp)l++;return l};
+const SK=[
+ {k:'att',n:'Attack',c:'#c41a10',d:'Melee accuracy and max hit. Unlocks better scimitars.'},
+ {k:'def',n:'Defence',c:'#3d6fd1',d:'Harder to hit. Unlocks better platebodies. Trained by being attacked.'},
+ {k:'mag',n:'Magic',c:'#8a4fe0',d:'Spell power. Fire Bolt at 17, Fire Blast at 35.'},
+ {k:'pray',n:'Prayer',c:'#e8e0b0',d:'More prayer points, stronger Protect vs bosses. Bury bones to train.'},
+ {k:'hp',n:'Hitpoints',c:'#1e9e2e',d:'Max HP is twice this level. Trained by all combat.'},
+];
+const SKICON={att:'M10 32C22 26 32 16 34 4 26 14 18 22 8 28z',def:'M6 8h28v12c0 8-14 14-14 14S6 28 6 20z',mag:'M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z',pray:'M20 4v32M10 14h20',hp:'M20 34 6 20a8 8 0 0 1 14-10 8 8 0 0 1 14 10z'};
+const skIcon=s=>`<svg viewBox="0 0 40 40"><path d="${SKICON[s.k]}" fill="${s.k==='pray'?'none':s.c}" stroke="${s.k==='pray'?s.c:'#000'}" stroke-width="${s.k==='pray'?5:1.5}"/></svg>`;
+
+/* ---------- State ---------- */
+let P,foe,busy=false,tab='supplies',gained=[];
+const fresh=()=>({sk:{att:0,def:0,mag:0,pray:0,hp:XPT[10]},hp:20,pr:10,coins:25,runes:10,food:{shrimps:4},bones:{},floor:1,maxFloor:1,w:0,a:0,prot:false});
+const L=k=>lvlOf(P.sk[k]);
+const mhp=()=>L('hp')*2, mpr=()=>8+L('pray')*2;
+const combat=()=>Math.floor(.25*(L('def')+L('hp')+Math.floor(L('pray')/2))+Math.max(.65*L('att'),.4875*L('mag')));
+const eff=(own,sk)=>{let t=own;while(t>0&&L(sk)<REQ[t])t--;return t};
+const EW=()=>eff(P.w,'att'), EA=()=>eff(P.a,'def');
+const pAcc=()=>L('att')+WB[EW()]*2, pMax=()=>1+Math.floor(L('att')/3)+WB[EW()], pDef=()=>L('def')+AB[EA()]*2;
+const spell=()=>[...SPELLS].reverse().find(s=>L('mag')>=s.lv);
+const spellMax=s=>s.base+Math.floor(L('mag')/8);
+const bossBlock=()=>Math.min(1,.5+L('pray')*.015);
+function addXp(k,amt){
+  if(amt<=0)return;
+  const before=L(k);P.sk[k]=Math.min(200e6,P.sk[k]+Math.round(amt*XPM*10)/10);const after=L(k);
+  if(after>before){
+    const s=SK.find(x=>x.k===k);gained.push(`${s.n} ${after}`);
+    if(k==='hp')P.hp+=2*(after-before);
+    if(k==='pray')P.pr+=2*(after-before);
+    if($('sBattle').classList.contains('on'))log(`Congratulations, you just advanced a ${s.n} level. You are now level ${after}.`,'b');
+    buzz([20,30,20]);
+  }
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.sk?s:null}catch(e){return null}}
+function best(v){try{if(v!=null)localStorage.setItem(KEY+'b',v);return +localStorage.getItem(KEY+'b')||0}catch(e){return 0}}
+const foodCount=()=>Object.values(P.food).reduce((a,b)=>a+b,0);
+const boneCount=()=>Object.values(P.bones).reduce((a,b)=>a+b,0);
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function top(){$('floorChip').textContent=P?'Floor '+P.floor:'';$('goldChip').textContent=P?P.coins.toLocaleString()+' gp':''}
+function log(t,cls=''){const l=$('log'),p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;l.appendChild(p);while(l.children.length>4)l.firstChild.remove()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function splat(n,kind,x,y){const f=document.createElement('div');f.className='splat '+kind;f.textContent=n;f.style.left=x;f.style.top=y;$('stage').appendChild(f);setTimeout(()=>f.remove(),1000)}
+function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- Title ---------- */
+function titleScreen(){
+  P=null;top();
+  $('titleArt').innerHTML=S.dragon('#3e9a3a');$('titleHero').innerHTML=S.hero(6,6);
+  const s=load(),b=best();
+  $('bestLine').textContent=b?`Deepest floor cleared: ${b}`:'';
+  $('btnContinue').hidden=!s;
+  if(s){P=s;$('contInfo').textContent=`Combat level ${combat()} · Floor ${s.floor} · ${s.coins} gp`;P=null}
+  show('sTitle');
+}
+$('btnNew').onclick=()=>{P=fresh();save();startBattle()};
+$('btnContinue').onclick=()=>{P=load();startBattle()};
+
+/* ---------- Battle ---------- */
+function makeFoe(){
+  const f=P.floor,boss=f%5===0;let b;
+  if(boss)b=BOSSES[Math.min(f/5-1,BOSSES.length-1)];
+  else b=pick(FOES.filter(x=>x.min<=f&&(!x.max_f||f<=x.max_f)));
+  const extra=boss?Math.max(0,f/5-BOSSES.length):Math.max(0,f-b.min);
+  const m=boss?1+extra*.35:1+extra*.07;
+  const lvl=Math.round((b.att+b.def)/2+b.hp/4);
+  return{...b,boss,lvl,mhp:Math.round(b.hp*m),hp:Math.round(b.hp*m),att:Math.round(b.att*m),def:Math.round(b.def*m),max:Math.round(b.max*(boss?1+extra*.25:1+extra*.04)),g:Math.round(b.g*m)};
+}
+function startBattle(){
+  foe=makeFoe();P.prot=false;busy=false;gained=[];
+  $('stage').classList.toggle('cave',!!foe.cave||P.floor>10);
+  $('foe').className='foe idle';$('foe').innerHTML=S[foe.s](foe.c);
+  $('heroSpr').innerHTML=S.hero(EW(),EA());
+  $('foeName').textContent=foe.n;$('foeLvl').textContent=`(level-${foe.lvl})`;
+  $('log').innerHTML='';
+  log(foe.boss?`A ${foe.n} guards the way down!`:`You are under attack by a ${foe.n.toLowerCase()}.`,foe.boss?'r':'');
+  render();show('sBattle');
+}
+function render(){
+  top();
+  P.hp=Math.min(P.hp,mhp());P.pr=Math.min(P.pr,mpr());
+  $('hpTxt').textContent=`${P.hp}/${mhp()}`;$('prTxt').textContent=`${P.pr}/${mpr()}`;$('cbTxt').textContent=combat();
+  $('hpOrb').style.setProperty('--p',100*P.hp/mhp()+'%');$('prOrb').style.setProperty('--p',100*P.pr/mpr()+'%');
+  if(foe)$('foeHp').style.width=100*Math.max(0,foe.hp)/foe.mhp+'%';
+  const sp=spell();
+  $('atkSub').textContent=`${TIERS[EW()].n} scimitar · max ${pMax()}`;
+  $('castName').textContent=sp.n;
+  $('castSub').textContent=`${sp.runes} fire rune${sp.runes>1?'s':''} · max ${spellMax(sp)} · have ${P.runes}`;
+  $('praySub').textContent=`3 prayer · block ${foe&&foe.boss?Math.round(bossBlock()*100)+'% of ':''}next hit`;
+  $('eatSub').textContent=`${foodCount()} food · eat to heal`;
+  document.querySelectorAll('[data-act]').forEach(b=>b.disabled=busy);
+  $('btnCast').disabled=busy||P.runes<sp.runes;$('btnPray').disabled=busy||P.pr<3||P.prot;
+}
+const roll=(acc,def)=>Math.random()<clamp(.55+(acc-def)*.03,.2,.95);
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+
+async function act(a){
+  if(busy)return;
+  if(a==='eat')return invMenu();
+  busy=true;render();
+  if(a==='attack'){
+    anim($('heroSpr'),'lunge');await wait(150);
+    const hit=roll(pAcc(),foe.def),d=hit?Math.min(ri(pMax()),Math.max(0,foe.hp)):0;
+    foe.hp-=d;splat(d,d?'':'miss','60%','45%');if(d)anim($('foe'),'flinch');buzz(20);
+    addXp('att',4*d);addXp('hp',1.33*d);
+    log(d?`You hit the ${foe.n.toLowerCase()} for ${d}.`:'You miss.');
+  }else if(a==='cast'){
+    const sp=spell();P.runes-=sp.runes;await wait(150);
+    const hit=roll(L('mag')+6,foe.def);
+    const d=hit?Math.min(1+ri(spellMax(sp)-1),Math.max(0,foe.hp)):0;
+    foe.hp-=d;splat(d,d?'':'miss','60%','45%');if(d)anim($('foe'),'flinch');buzz(30);
+    addXp('mag',hit?sp.xp/4+2*d:0);addXp('hp',1.33*d);
+    log(d?`Your ${sp.n} hits for ${d}.`:`Your ${sp.n} splashes.`,d?'':'b');
+  }else if(a==='pray'){
+    P.pr-=3;P.prot=true;log('You activate Protect. The next hit will be blocked.','b');
+  }
+  render();await wait(650);
+  if(foe.hp<=0)return win();
+  await foeTurn();
+}
+async function foeTurn(){
+  const hit=roll(foe.att,pDef());let d=hit?ri(foe.max):0,blocked=false;
+  if(P.prot){blocked=true;d=foe.boss?Math.round(d*(1-bossBlock())):0;P.prot=false}
+  d=Math.min(d,P.hp);P.hp-=d;
+  anim($('heroSpr'),'lunge');splat(d,d?'':'miss','18%','62%');buzz(d?35:10);
+  addXp('def',d?4*d:3);
+  if(blocked)log(foe.boss&&d?`Your prayer absorbs most of the blow. You take ${d}.`:'Your prayer blocks the attack.','b');
+  else log(d?`The ${foe.n.toLowerCase()} hits you for ${d}.`:`The ${foe.n.toLowerCase()} misses you.`,d?'r':'');
+  busy=false;render();save();
+  if(P.hp<=0){await wait(500);lose()}
+  else if(P.hp<=mhp()*.3&&foodCount())log('Your hitpoints are low. Eat something!','r');
+}
+function invMenu(){
+  const items=FOOD.filter(f=>P.food[f.k]);
+  modal(`<b class="px y" style="font-size:22px">Inventory</b>
+  <div class="inv">${items.map(f=>`<button data-i="${f.k}"><span class="ct">${P.food[f.k]}</span><span class="ic">${S.fish(f.c)}</span>${f.n}<br>+${f.h}</button>`).join('')||'<p class="center" style="grid-column:1/-1">No food left.</p>'}</div>
+  <p class="center" style="font-size:13px">Bones (${boneCount()}) can be buried at the campfire.</p>
+  <button data-i="x"><span class="px">Close</span></button>`,async b=>{
+    const k=b.dataset.i;closeModal();if(k==='x')return;
+    const f=FOOD.find(x=>x.k===k);busy=true;
+    P.food[k]--;if(!P.food[k])delete P.food[k];
+    const h=Math.min(mhp()-P.hp,f.h);P.hp+=h;splat(h,'heal','18%','62%');
+    log(`You eat the ${f.n.toLowerCase()}. It heals some health.`,'g');
+    render();await wait(600);await foeTurn();
+  });
+}
+async function win(){
+  $('foe').classList.add('die');buzz([30,40,30]);
+  P.coins+=foe.g;
+  P.bones[foe.b]=(P.bones[foe.b]||0)+1;
+  let drop=`, ${BONES[foe.b].n.toLowerCase()}`;
+  if(Math.random()<.35){const f=FOOD[Math.min(FOOD.length-1,Math.floor(P.floor/4))];P.food[f.k]=(P.food[f.k]||0)+1;drop+=`, ${f.n.toLowerCase()}`}
+  if(Math.random()<.3){const r=2+ri(3);P.runes+=r;drop+=`, ${r} fire runes`}
+  log(`The ${foe.n.toLowerCase()} dies. Loot: ${foe.g} coins${drop}.`,'g');
+  const f=P.floor;if(f>=P.maxFloor)P.maxFloor=f+1;P.floor=Math.min(f+1,P.maxFloor);best(Math.max(best(),f));
+  let rare='';
+  if(Math.random()<(foe.boss?BOSS_RARE:RARE)){
+    const opts=[];if(P.w<TIERS.length-1)opts.push('w');if(P.a<TIERS.length-1)opts.push('a');
+    if(opts.length){const k=pick(opts);P[k]++;const t=P[k],sk=k==='w'?'att':'def';
+      rare=`${TIERS[t].n} ${k==='w'?'scimitar':'platebody'}`;
+      log(`Rare drop: ${rare}!`,'r');rare+=L(sk)>=REQ[t]?'. Equipped!':`. You need ${k==='w'?'Attack':'Defence'} ${REQ[t]} to use it.`}}
+  render();save();await wait(1000);
+  if(rare){gained.push('_rare');return modal(`<b class="px y" style="font-size:26px;text-align:center">Rare drop!</b><div style="width:72px;margin:0 auto">${P.w&&rare.includes('scimitar')?S.scim(P.w):S.plate(P.a)}</div><p class="center">${rare}</p><button data-i="ok"><span class="px">Nice!</span></button>`,()=>{closeModal();gained=gained.filter(g=>g!=='_rare');afterWin()})}
+  afterWin();
+}
+function afterWin(){
+  if(gained.length){
+    const list=[...new Set(gained.map(g=>g.split(' ')[0]))].map(n=>`${n} ${L(SK.find(s=>s.n===n).k)}`);
+    modal(`<b class="px y" style="font-size:24px;text-align:center">Level up!</b><p class="center">${list.join(' · ')}</p><p class="center">Combat level ${combat()}</p><button data-i="ok"><span class="px">Click here to continue</span></button>`,()=>{closeModal();camp()});
+  }else camp();
+}
+function lose(){
+  const units=[];
+  for(const f of FOOD)for(let n=0;n<(P.food[f.k]||0);n++)units.push({k:f.k,v:f.p});
+  for(let n=0;n<P.runes;n++)units.push({k:'runes',v:4});
+  units.sort((a,b)=>b.v-a.v);
+  const kept=units.slice(0,3),lostItems=units.length-kept.length+boneCount(),lostCoins=P.coins;
+  P.food={};P.runes=0;P.bones={};P.coins=0;
+  for(const u of kept){if(u.k==='runes')P.runes++;else P.food[u.k]=(P.food[u.k]||0)+1}
+  const keptTxt=kept.length?kept.map(u=>u.k==='runes'?'fire rune':FOOD.find(f=>f.k===u.k).n.toLowerCase()).join(', '):'nothing';
+  const died=P.floor;P.floor=checkpoint(died);P.hp=mhp();P.pr=mpr();P.prot=false;P.rested=true;save();
+  modal(`<b class="px" style="font-size:28px;color:#e33;text-shadow:1px 1px 0 #000;text-align:center">You have died.</b>
+  <p class="center">You keep your skills, your equipment and your 3 most valuable items (${keptTxt}).</p>
+  <p class="center" style="color:#ff8a7a">Lost: ${lostCoins.toLocaleString()} coins and ${lostItems} other item${lostItems===1?'':'s'}.</p>
+  <p class="center">You wake by the campfire on floor ${P.floor}.</p>
+  <button data-i="r"><span class="px">Respawn</span></button>`,()=>{closeModal();camp()});
+}
+
+/* ---------- Camp ---------- */
+function supplies(){
+  const bxp=Object.entries(P.bones).reduce((a,[k,n])=>a+BONES[k].xp*n*XPM,0);
+  return[
+   {k:'bury',ic:S.bone(),n:'Bury all bones',d:boneCount()?`${boneCount()} bones · +${Math.round(bxp)} Prayer XP`:'No bones to bury',p:0,dis:!boneCount()},
+   {k:'altar',ic:S.altar(),n:'Pray at the altar',d:`Restore prayer to ${mpr()}`,p:0,dis:P.pr>=mpr()},
+   ...FOOD.filter((f,i)=>i<=Math.floor(P.floor/4)+1).map(f=>({k:'f:'+f.k,ic:S.fish(f.c),n:f.n,d:`Heals ${f.h} · have ${P.food[f.k]||0}`,p:f.p})),
+   {k:'runes',ic:S.rune(),n:'Fire runes ×10',d:`Have ${P.runes}`,p:40},
+  ];
+}
+function smith(){
+  const out=[];
+  if(P.w<TIERS.length-1){const t=P.w+1,ok=L('att')>=REQ[t];out.push({k:'w',ic:S.scim(t),n:`${TIERS[t].n} scimitar`,d:ok?`Max hit +${WB[t]-WB[P.w]}, more accurate`:`<span class="req">Requires Attack ${REQ[t]}</span>`,p:PRICE[t],dis:!ok})}
+  if(P.a<TIERS.length-1){const t=P.a+1,ok=L('def')>=REQ[t];out.push({k:'a',ic:S.plate(t),n:`${TIERS[t].n} platebody`,d:ok?`Defence bonus +${AB[t]-AB[P.a]}`:`<span class="req">Requires Defence ${REQ[t]}</span>`,p:PRICE[t],dis:!ok})}
+  if(!out.length)out.push({k:'none',ic:S.scim(6),n:'Fully rune geared',d:'Nothing left to buy here',p:0,dis:true});
+  return out;
+}
+function skillsHtml(){
+  const tot=SK.reduce((a,s)=>a+L(s.k),0);
+  return SK.map(s=>{const l=L(s.k),xp=Math.floor(P.sk[s.k]),lo=XPT[l],hi=XPT[l+1]||lo,pc=l>=99?100:100*(xp-lo)/(hi-lo);
+    return `<div class="panel sk"><span class="ic">${skIcon(s)}</span><b class="px o">${s.n}</b><span class="lv">${l}<small>/99</small></span><div class="bar"><i style="width:${pc}%;background:${s.c}"></i></div><p style="grid-column:2/-1">${xp.toLocaleString()} XP${l<99?` · ${(hi-xp).toLocaleString()} to level ${l+1}`:''}. ${s.d}</p></div>`}).join('')
+   +`<p class="center">Total level ${tot} · Combat level ${combat()}</p>`;
+}
+function camp(){
+  top();show('sCamp');
+  const regen=Math.min(mhp()-P.hp,Math.ceil(mhp()*.2));
+  if(regen>0&&!P.rested){P.hp+=regen;P.rested=true;save()}
+  $('campHero').innerHTML=S.hero(EW(),EA());
+  $('campStats').textContent=`Combat ${combat()} · HP ${P.hp}/${mhp()} · Prayer ${P.pr}/${mpr()}`;
+  $('campEq').innerHTML=`${TIERS[EW()].n} scimitar · ${TIERS[EA()].n} platebody`+(EW()<P.w?`<br><span class="req">${TIERS[P.w].n} scimitar needs Attack ${REQ[P.w]}</span>`:'')+(EA()<P.a?`<br><span class="req">${TIERS[P.a].n} platebody needs Defence ${REQ[P.a]}</span>`:'');
+  floorInfo();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  if(tab==='skills'){$('shop').innerHTML=skillsHtml();return}
+  const list=tab==='supplies'?supplies():smith();
+  $('shop').innerHTML=list.map(i=>`<button class="item" data-k="${i.k}" ${i.dis||P.coins<i.p?'disabled':''}><span class="ic">${i.ic}</span><span class="nm"><span class="px">${i.n}</span><small>${i.d}</small></span><span class="price">${i.p?i.p+' gp':i.dis?'':'Free'}</span></button>`).join('');
+  $('shop').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>buy(b.dataset.k));
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;camp()});
+function buy(k){
+  const it=[...supplies(),...smith()].find(i=>i.k===k);if(!it||it.dis||P.coins<it.p)return;
+  P.coins-=it.p;buzz(15);gained=[];
+  if(k==='bury'){for(const[b,n]of Object.entries(P.bones))addXp('pray',BONES[b].xp*n);P.bones={};
+    if(gained.length){save();camp();return modal(`<b class="px y" style="font-size:22px;text-align:center">Congratulations, you just advanced a Prayer level!</b><p class="center">Your Prayer level is now ${L('pray')}. Max prayer points: ${mpr()}.</p><button data-i="ok"><span class="px">Click here to continue</span></button>`,()=>closeModal())}}
+  else if(k==='altar')P.pr=mpr();
+  else if(k==='runes')P.runes+=10;
+  else if(k.startsWith('f:')){const f=k.slice(2);P.food[f]=(P.food[f]||0)+1}
+  else if(k==='w')P.w++;
+  else if(k==='a')P.a++;
+  save();camp();
+}
+function floorInfo(){
+  const f=P.floor;
+  $('nextName').textContent=f===P.maxFloor?`Venture to floor ${f}`:`Train on floor ${f}`;
+  $('nextInfo').textContent=f%5===0?'A boss guards this floor':f===P.maxFloor?'Deepest floor unlocked':`Deepest unlocked: ${P.maxFloor}`;
+  $('fDown').disabled=f<=1;$('fUp').disabled=f>=P.maxFloor;
+}
+$('fDown').onclick=()=>{P.floor=Math.max(1,P.floor-1);floorInfo()};
+$('fUp').onclick=()=>{P.floor=Math.min(P.maxFloor,P.floor+1);floorInfo()};
+$('btnNext').onclick=()=>{P.rested=false;save();startBattle()};
+
+/* ---------- Modal ---------- */
+function modal(html,onBtn){$('modalBody').innerHTML=html;$('modal').classList.add('on');$('modalBody').querySelectorAll('button').forEach(b=>b.onclick=()=>onBtn(b))}
+function closeModal(){$('modal').classList.remove('on')}
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+
+titleScreen();
+}
+</script>
+</body>
+</html>
