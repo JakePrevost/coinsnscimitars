@@ -37,6 +37,30 @@ body{margin:0;background:#120e09 repeating-linear-gradient(45deg,#16110b 0 6px,#
 .stage.cave{background:linear-gradient(#2a2420 0,#3b332b 46%,#4a4036 46%,#2f2820 100%)}
 .stage::before{content:"";position:absolute;left:0;right:0;top:46%;height:12px;background:repeating-linear-gradient(90deg,#3c5f24 0 10px,#57833a 10px 20px);opacity:.6}
 .stage.cave::before{background:repeating-linear-gradient(90deg,#241e19 0 14px,#3a3129 14px 28px)}
+.stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(115% 85% at 50% 44%,transparent 52%,rgba(8,7,5,.38))}
+.glcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+body.gl3d.diorama .stage{background:#1b160f}
+body.gl3d.diorama .stage::before{display:none}
+body.gl3d.flat .stage::before{
+  display:block;left:0;right:0;top:46%;bottom:0;height:auto;opacity:1;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.055) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.045) 0 1px,transparent 1px 28px),
+    linear-gradient(180deg,rgba(0,0,0,.1),transparent 16px);
+}
+body.gl3d.flat .stage::after{background:radial-gradient(120% 90% at 50% 46%,transparent 60%,rgba(8,7,5,.24))}
+body.gl3d #titleArt,body.gl3d #titleHero,body.gl3d #foe,body.gl3d #heroSpr{display:none}
+.campview{position:relative;height:132px;overflow:hidden;padding:0;flex:none;display:grid;grid-template-columns:46% 1fr}
+#campStage{position:relative;overflow:hidden;background:linear-gradient(#6f88aa 0%,#c6a578 55%,#5d7a3a 55%,#3f5529 100%)}
+body.gl3d.diorama #campStage{background:#1b160f}
+#campHero{position:absolute;inset:0;display:grid;place-items:center;padding:6px}
+#campHero svg{height:100%;width:auto;display:block}
+body.gl3d #campHero{display:none}
+#campStage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,15,9,0) 62%,rgba(20,15,9,.55))}
+body.gl3d.flat #campStage::after{display:none}
+.campinfo{position:relative;z-index:2;padding:9px 11px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:linear-gradient(90deg,rgba(43,36,24,.86),rgba(43,36,24,.75));text-shadow:1px 1px 0 #000;border-left:1px solid rgba(0,0,0,.35)}
+.campinfo b{font-size:19px;line-height:1.1}
+.campinfo .eq{font-size:11.5px;line-height:1.35}
 .foe{position:absolute;left:58%;bottom:12%;width:min(50%,210px);transform:translateX(-50%);z-index:2}
 .foe svg,.hero svg{width:100%;height:auto;display:block}
 .hero{position:absolute;left:4%;bottom:5%;width:27%;max-width:110px;z-index:3}
@@ -64,11 +88,11 @@ body{margin:0;background:#120e09 repeating-linear-gradient(45deg,#16110b 0 6px,#
 .blockbtn .px{font-size:40px;color:#2a1400;text-shadow:none}.blockbtn small{color:#3a1c00;font-size:15px}
 .blockbtn.pressed{filter:brightness(.8);transform:translateY(2px)}
 .cue{position:absolute;left:17.5%;top:50%;width:0;height:0;z-index:7;pointer-events:none}
-.cue .tgt,.cue .ring{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%}
+.cue .tgt,.cue .ring{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%}
 .cue .tgt{border:4px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;background:rgba(255,255,255,.12)}
 .cue .ring{border:5px solid var(--yel);box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;will-change:transform}
 .cue.heavy .ring{border-color:#ff3b2f}.cue.heavy .tgt{border-color:#ffb0a8}
-.cue b{position:absolute;left:0;top:-70px;transform:translateX(-30%);white-space:nowrap;font:700 18px "Pixelify Sans",monospace;color:#ff5a4f;text-shadow:1px 1px 0 #000}
+.cue b{position:absolute;left:0;top:-70px;transform:translateX(-30%);white-space:nowrap;font:700 18px "Pixelify Sans",monospace;color:#ff5a4f;text-shadow:1px 1px 0 #000;background:rgba(20,12,6,.72);padding:2px 8px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
 .blk{position:absolute;z-index:8;left:17.5%;top:30%;transform:translateX(-30%);font:700 22px "Pixelify Sans",monospace;text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none;animation:blk .9s forwards}
 @keyframes blk{from{opacity:1}to{opacity:0;margin-top:-30px}}
 .windup{animation:wind .35s}@keyframes wind{50%{transform:translateX(calc(-50% + 14px)) scale(1.06);filter:brightness(1.4)}}
@@ -100,8 +124,6 @@ button small{display:block;font-size:13px;color:var(--parch)}
 .tabs button[aria-pressed=true]{background:linear-gradient(#7a3a20,#5a2a14)}
 .title{font-size:40px;line-height:1.05;margin:4px 0 0;text-align:center}
 .center{text-align:center;margin:2px 0;color:var(--parch)}
-.camptop{display:flex;align-items:center;gap:12px;padding:10px}
-.camptop .h{width:76px;flex:none}
 .eq{font-size:14px;color:var(--parch)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
 .modal.on{display:flex}
@@ -111,6 +133,22 @@ button small{display:block;font-size:13px;color:var(--parch)}
 .inv button .ic{width:36px;height:36px;margin:0 auto;display:block}
 .inv .ct{position:absolute;top:3px;left:5px;color:var(--yel);text-shadow:1px 1px 0 #000;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:360px){
+  #app{padding-left:8px;padding-right:8px;gap:6px}
+  .top{font-size:13px;padding:5px 8px;gap:5px}
+  .top b{font-size:17px}
+  .stage{min-height:180px}
+  .orbs{padding:6px}
+  .orb .ball{width:36px;height:36px}
+  .orb b{font-size:15px}
+  .orb small{font-size:11px}
+  .chat{height:78px;font-size:14px}
+  .pad button{min-height:52px;padding:4px 8px}
+  button .px{font-size:17px}
+  button small{font-size:11px}
+  .campinfo b{font-size:17px}
+  .campinfo .eq{font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -118,7 +156,7 @@ button small{display:block;font-size:13px;color:var(--parch)}
   <div class="top panel"><b class="px y">Coins &amp; Scimitars</b><span class="px o" id="floorChip"></span><span class="px y" id="goldChip"></span></div>
 
   <section class="screen on" id="sTitle">
-    <div class="stage" style="flex:1"><div class="foe idle" id="titleArt"></div><div class="hero" id="titleHero"></div></div>
+    <div class="stage" id="titleStage" style="flex:1"><div class="foe idle" id="titleArt"></div><div class="hero" id="titleHero"></div></div>
     <h1 class="title px y">Coins &amp; Scimitars</h1>
     <p class="center">Fight your way down from chickens to dragons. Upgrade bronze to rune.</p>
     <p class="center" id="bestLine"></p>
@@ -151,7 +189,10 @@ button small{display:block;font-size:13px;color:var(--parch)}
   </section>
 
   <section class="screen" id="sCamp">
-    <div class="panel camptop"><div class="h" id="campHero"></div><div><b class="px y" style="font-size:22px">General Store</b><div class="eq" id="campStats"></div><div class="eq" id="campEq"></div></div></div>
+    <div class="panel campview">
+      <div id="campStage"><div id="campHero"></div></div>
+      <div class="campinfo"><b class="px y">General Store</b><div class="eq" id="campStats"></div><div class="eq" id="campEq"></div></div>
+    </div>
     <div class="tabs" id="tabs"><button data-t="supplies" aria-pressed="true"><span class="px" style="font-size:16px">Supplies</span></button><button data-t="smith" aria-pressed="false"><span class="px" style="font-size:16px">Smithy</span></button><button data-t="skills" aria-pressed="false"><span class="px" style="font-size:16px">Skills</span></button></div>
     <div class="list" id="shop"></div>
     <div class="floorpick"><button id="fDown" aria-label="Easier floor"><span class="px">−</span></button><button id="btnNext"><span class="px" id="nextName">Fight</span><small id="nextInfo"></small></button><button id="fUp" aria-label="Deeper floor"><span class="px">+</span></button></div>
@@ -168,6 +209,17 @@ const ri=n=>Math.floor(Math.random()*(n+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='coinsScimitarsSave4';
+
+/* ---------- 3D visual layer adapter (game3d.js) ---------- */
+const V3={
+  view:null,_aura:null,
+  set(v){this.view=v;try{window.GAME3D&&window.GAME3D.setView(v)}catch(e){}},
+  do(n,o){try{window.GAME3D&&window.GAME3D.anim(n,o||{})}catch(e){}},
+  project(w){try{return window.GAME3D?window.GAME3D.project(w):null}catch(e){return null}},
+  heroCue(){try{return window.GAME3D?window.GAME3D.projectHeroHead():null}catch(e){return null}},
+  setAura(on){if(this._aura===on)return;this._aura=on;try{window.GAME3D&&window.GAME3D.setAura(on)}catch(e){}},
+};
+window.__g3dView=()=>V3.view;
 
 /* ---------- Metal tiers ---------- */
 const TIERS=[
@@ -279,7 +331,7 @@ function addXp(k,amt){
     buzz([20,30,20]);
   }
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function save(){if(window.__NO_SAVE)return;try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.sk?s:null}catch(e){return null}}
 function best(v){try{if(v!=null)localStorage.setItem(KEY+'b',v);return +localStorage.getItem(KEY+'b')||0}catch(e){return 0}}
 const foodCount=()=>Object.values(P.food).reduce((a,b)=>a+b,0);
@@ -289,7 +341,13 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 function top(){$('floorChip').textContent=P?'Floor '+P.floor:'';$('goldChip').textContent=P?P.coins.toLocaleString()+' gp':''}
 function log(t,cls=''){const l=$('log'),p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;l.appendChild(p);while(l.children.length>4)l.firstChild.remove()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function splat(n,kind,x,y){const f=document.createElement('div');f.className='splat '+kind;f.textContent=n;f.style.left=x;f.style.top=y;$('stage').appendChild(f);setTimeout(()=>f.remove(),1000)}
+function splat(n,kind,who='foe'){
+  const f=document.createElement('div');f.className='splat '+kind;f.textContent=n;
+  let x=who==='hero'?'18%':'60%',y=who==='hero'?'62%':'45%';
+  const p=V3.project(who);
+  if(p){x=(p.x+(Math.random()-.5)*10)+'px';y=(p.y-8+(Math.random()-.5)*6)+'px'}
+  f.style.left=x;f.style.top=y;$('stage').appendChild(f);setTimeout(()=>f.remove(),1000);
+}
 function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
@@ -302,12 +360,21 @@ function titleScreen(){
   $('btnContinue').hidden=!s;
   if(s){P=s;$('contInfo').textContent=`Combat level ${combat()} · Floor ${s.floor} · ${s.coins} gp`;P=null}
   show('sTitle');
+  V3.set({mode:'title',gear:{w:2,a:2},aura:false});
 }
 $('btnNew').onclick=()=>{P=fresh();save();startBattle()};
 $('btnContinue').onclick=()=>{P=load();startBattle()};
 
 /* ---------- Battle ---------- */
 function makeFoe(){
+  const force=window.__FORCE_FOE;
+  if(force){
+    const pool=[...FOES,...BOSSES].filter(x=>x.s===force.s);
+    const b=pool.find(x=>!!force.boss===BOSSES.includes(x))||pool[0]||FOES[3];
+    const boss=!!force.boss;
+    const lvl=Math.round((b.att+b.def)/2+b.hp/4);
+    return{...b,boss,lvl,mhp:b.hp,hp:b.hp,att:b.att,def:b.def,max:b.max,g:b.g,cave:force.cave?1:b.cave};
+  }
   const f=P.floor,boss=f%5===0;let b;
   if(boss)b=BOSSES[Math.min(f/5-1,BOSSES.length-1)];
   else b=pick(FOES.filter(x=>x.min<=f&&(!x.max_f||f<=x.max_f)));
@@ -325,6 +392,7 @@ function startBattle(){
   $('log').innerHTML='';
   log(foe.boss?`A ${foe.n} guards the way down!`:`You are under attack by a ${foe.n.toLowerCase()}.`,foe.boss?'r':'');
   render();show('sBattle');
+  V3.set({mode:'battle',foe:{s:foe.s,c:foe.c,boss:!!foe.boss},cave:!!foe.cave||P.floor>10,gear:{w:EW(),a:EA()},floor:P.floor,aura:on('prot')});
 }
 function render(){
   top();
@@ -341,6 +409,7 @@ function render(){
   $('eatSub').textContent=`${foodCount()} food · ${P.ppot||0} prayer pot`;
   document.querySelectorAll('[data-act]').forEach(b=>b.disabled=busy);
   $('btnCast').disabled=busy||P.runes<sp.runes;
+  V3.setAura(on('prot'));
 }
 const roll=(acc,def)=>Math.random()<clamp(.55+(acc-def)*.03,.2,.95);
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
@@ -351,16 +420,16 @@ async function act(a){
   if(a==='pray')return prayMenu();
   busy=true;render();
   if(a==='attack'){
-    anim($('heroSpr'),'lunge');await wait(150);
+    anim($('heroSpr'),'lunge');V3.do('attack');await wait(150);
     const hit=roll(pAcc(),foe.def),d=hit?Math.min(ri(pMax()),Math.max(0,foe.hp)):0;
-    foe.hp-=d;splat(d,d?'':'miss','60%','45%');if(d)anim($('foe'),'flinch');buzz(20);
+    foe.hp-=d;splat(d,d?'':'miss','foe');if(d){anim($('foe'),'flinch');V3.do('foeHit')}else V3.do('foeDodge');buzz(20);
     addXp('att',4*d);addXp('hp',1.33*d);
     log(d?`You hit the ${foe.n.toLowerCase()} for ${d}.`:'You miss.');
   }else if(a==='cast'){
-    const sp=spell();P.runes-=sp.runes;await wait(150);
+    const sp=spell();P.runes-=sp.runes;V3.do('cast');await wait(150);
     const hit=roll((L('mag')+6)*boostF('will'),foe.def);
     const d=hit?Math.min(1+ri(spellMax(sp)-1),Math.max(0,foe.hp)):0;
-    foe.hp-=d;splat(d,d?'':'miss','60%','45%');if(d)anim($('foe'),'flinch');buzz(30);
+    foe.hp-=d;splat(d,d?'':'miss','foe');if(d){anim($('foe'),'flinch');V3.do('foeHit',{kind:'magic'})}else V3.do('foeDodge');buzz(30);
     addXp('mag',hit?sp.xp/4+2*d:0);addXp('hp',1.33*d);
     log(d?`Your ${sp.n} hits for ${d}.`:`Your ${sp.n} splashes.`,d?'':'b');
   }
@@ -375,6 +444,7 @@ function blockCue(heavy){
     const cue=$('cue'),ring=cue.querySelector('.ring'),bb=$('blockBtn'),st=$('stage');
     cue.classList.toggle('heavy',heavy);$('cueTxt').textContent=heavy?'Heavy critical!':'Critical!';
     ring.style.transform='scale(3.2)';cue.hidden=false;bb.hidden=false;
+    const hp=V3.heroCue();if(hp){cue.style.left=hp.x+'px';cue.style.top=hp.y+'px'}
     const t0=performance.now();let tap=null,done=false;
     const onTap=e=>{if(tap!==null)return;e.preventDefault();tap=performance.now()-t0;bb.classList.add('pressed');buzz(8)};
     bb.addEventListener('pointerdown',onTap);st.addEventListener('pointerdown',onTap);
@@ -389,10 +459,10 @@ function blockCue(heavy){
     requestAnimationFrame(frame);
   });
 }
-function blkLabel(t,c){const e=document.createElement('div');e.className='blk';e.textContent=t;e.style.color=c;$('stage').appendChild(e);setTimeout(()=>e.remove(),900)}
+function blkLabel(t,c){const e=document.createElement('div');e.className='blk';e.textContent=t;e.style.color=c;const hp=V3.heroCue();if(hp){e.style.left=hp.x+'px';e.style.top=Math.max(30,hp.y-70)+'px';e.style.transform='translateX(-50%)'}$('stage').appendChild(e);setTimeout(()=>e.remove(),900)}
 async function foeTurn(){
   const heavy=Math.random()<(foe.boss?.25:.1);
-  anim($('foe'),'windup');await wait(250);
+  anim($('foe'),'windup');V3.do('foeWindup',{heavy});await wait(250);
   const cmax=Math.round(foe.max*(heavy?1.5:1));
   let d=roll(foe.att,pDef())?ri(cmax):0;
   if(heavy&&d)d=Math.max(d,Math.ceil(foe.max*.6));
@@ -405,8 +475,11 @@ async function foeTurn(){
   d=Math.floor(d*(1-red));
   if(d&&on('prot'))d=Math.floor(d*(1-protPct()));
   d=Math.min(d,P.hp);P.hp-=d;
+  if(crit&&(grade==='perfect'||grade==='good')){V3.do('block',{grade});V3.do('shake',{power:grade==='perfect'?.07:.04})}
+  else if(d>0)V3.do('hurt');
+  else V3.do('dodge');
   ({perfect:()=>blkLabel('Perfect block!','#ffff00'),good:()=>blkLabel('Blocked','#9fe8ff'),early:()=>blkLabel('Too early','#ff8a7a'),late:()=>blkLabel('Too late','#ff8a7a'),none:()=>blkLabel('Critical!','#ff5a4f')}[grade]||(()=>{}))();
-  anim($('heroSpr'),'lunge');splat(d,crit&&grade!=='perfect'?'crit':d?'':'miss','18%','62%');buzz(crit?60:d?35:10);
+  anim($('heroSpr'),'lunge');splat(d,crit&&grade!=='perfect'?'crit':d?'':'miss','hero');buzz(crit?60:d?35:10);
   addXp('def',(d?4*d:3)+(grade==='perfect'?4:grade==='good'?2:0));
   const who=`The ${foe.n.toLowerCase()}`;
   if(!hit)log(`${who} misses you.`);
@@ -441,13 +514,13 @@ function invMenu(){
     if(k==='ppot'){P.ppot--;const g=Math.min(mpr()-P.pr,7+Math.floor(L('pray')/4));P.pr+=g;blkLabel('+'+Math.round(g)+' prayer','#7fe9f5');log('You drink some of your prayer potion.','b');render();await wait(600);return foeTurn()}
     const f=FOOD.find(x=>x.k===k);
     P.food[k]--;if(!P.food[k])delete P.food[k];
-    const h=Math.min(mhp()-P.hp,f.h);P.hp+=h;splat(h,'heal','18%','62%');
+    const h=Math.min(mhp()-P.hp,f.h);P.hp+=h;splat(h,'heal','hero');
     log(`You eat the ${f.n.toLowerCase()}. It heals some health.`,'g');
     render();await wait(600);await foeTurn();
   });
 }
 async function win(){
-  $('foe').classList.add('die');buzz([30,40,30]);
+  $('foe').classList.add('die');V3.do('foeDie');buzz([30,40,30]);
   P.coins+=foe.g;
   P.bones[foe.b]=(P.bones[foe.b]||0)+1;
   let drop=`, ${BONES[foe.b].n.toLowerCase()}`;
@@ -473,6 +546,7 @@ function afterWin(){
   }else camp();
 }
 function lose(){
+  V3.do('heroDie');
   const units=[];
   for(const f of FOOD)for(let n=0;n<(P.food[f.k]||0);n++)units.push({k:f.k,v:f.p});
   for(let n=0;n<P.runes;n++)units.push({k:'runes',v:4});
@@ -519,6 +593,7 @@ function camp(){
   const regen=Math.min(mhp()-P.hp,Math.ceil(mhp()*.2));
   if(regen>0&&!P.rested){P.hp+=regen;P.rested=true;save()}
   $('campHero').innerHTML=S.hero(EW(),EA());
+  V3.set({mode:'camp',gear:{w:EW(),a:EA()},aura:on('prot')});
   $('campStats').textContent=`Combat ${combat()} · HP ${P.hp}/${mhp()} · Prayer ${P.pr}/${mpr()}`;
   $('campEq').innerHTML=`${TIERS[EW()].n} scimitar · ${TIERS[EA()].n} platebody`+(EW()<P.w?`<br><span class="req">${TIERS[P.w].n} scimitar needs Attack ${REQ[P.w]}</span>`:'')+(EA()<P.a?`<br><span class="req">${TIERS[P.a].n} platebody needs Defence ${REQ[P.a]}</span>`:'');
   floorInfo();
@@ -560,7 +635,25 @@ function closeModal(){$('modal').classList.remove('on')}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
 titleScreen();
+
+/* ---------- debug / QA entry points (no effect in normal play) ---------- */
+const Q=new URLSearchParams(location.search);
+if(Q.get('debug')){
+  window.__NO_SAVE=true;
+  P=fresh();
+  const g=clamp(parseInt(Q.get('gear')||'2',10)||0,0,6);
+  P.w=g;P.a=g;P.sk.att=XPT[99];P.sk.def=XPT[99];
+  P.floor=clamp(parseInt(Q.get('floor')||'1',10)||1,1,60);P.maxFloor=P.floor+1;
+  P.hp=mhp();P.pr=mpr();
+  if(Q.get('debug')==='camp'){P.rested=false;camp()}
+  else if(Q.get('debug')==='battle'){
+    window.__FORCE_FOE={s:Q.get('foe')||'goblin',boss:Q.get('boss')==='1',cave:Q.get('cave')==='1'};
+    startBattle();
+  }
+}
+window.__game={act,startBattle,camp,makeFoe,blockCue,v3:V3,get P(){return P},get foe(){return foe}};
 }
 </script>
+<script type="module" src="game3d.js"></script>
 </body>
 </html>

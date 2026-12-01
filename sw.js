@@ -1,8 +1,10 @@
 // Bump this version whenever you change any file, so phones pick up the update.
-const CACHE = 'coins-scimitars-v6';
+const CACHE = 'coins-scimitars-v12';
 const SHELL = [
   './',
   './index.html',
+  './game3d.js',
+  './vendor/three.module.min.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

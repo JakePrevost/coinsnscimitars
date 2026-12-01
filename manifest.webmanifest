@@ -1,7 +1,7 @@
 {
   "name": "Coins & Scimitars",
   "short_name": "Scimitars",
-  "description": "A pocket turn-based RPG in the old-school MMO style.",
+  "description": "A pocket turn-based RPG in the old-school MMO style, with a low-poly 3D world.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
