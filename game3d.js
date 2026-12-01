@@ -635,19 +635,19 @@ function makeHero(gear = {}) {
   // purple plume
   box(head, 0.12, 0.07, 0.15, GOLD_D, 0, 0.47, 0, { kind: 'metal' });
   const plumeCols = [0x5b2a9e, 0x7a3fc4, 0x431a7a];
-  let py = 0.5, pz = -0.005;
-  for (let i = 0; i < 4; i++) {
-    const seg = cyl(head, 0.045 + (3 - i) * 0.026, 0.098 - i * 0.015, 0.2, 4, plumeCols[i % 3],
-      0, py + 0.1, pz, { kind: 'lam' });
-    seg.rotation.x = -0.06 - i * 0.11;
+  let py = 0.49, pz = -0.005;
+  for (let i = 0; i < 3; i++) {
+    const seg = cyl(head, 0.042 + (2 - i) * 0.03, 0.1 - i * 0.018, 0.17, 4, plumeCols[i % 3],
+      0, py + 0.085, pz, { kind: 'lam' });
+    seg.rotation.x = -0.08 - i * 0.14;
     seg.rotation.y = Math.PI / 4;
-    seg.scale.z = 0.85;
-    pz -= 0.05 + i * 0.012;
-    py += 0.185;
+    seg.scale.z = 0.9;
+    pz -= 0.055 + i * 0.012;
+    py += 0.145;
     rig.plume.push(seg);
   }
-  const backFeather = cyl(head, 0.025, 0.07, 0.28, 4, 0x3a1566, 0, 0.66, -0.1, { kind: 'lam' });
-  backFeather.rotation.x = -0.42;
+  const backFeather = cyl(head, 0.022, 0.06, 0.2, 4, 0x3a1566, 0, 0.7, -0.09, { kind: 'lam' });
+  backFeather.rotation.x = -0.5;
   backFeather.rotation.y = Math.PI / 4;
   rig.plume.push(backFeather);
 
@@ -699,10 +699,8 @@ function makeHero(gear = {}) {
 
   /* ---------------- kite shield ---------------- */
   const shield = new THREE.Group();
-  shield.position.set(0.8, 1.08, 0.38);
-  shield.rotation.set(-0.04, -0.42, -0.1);
   shield.scale.setScalar(0.88);
-  root.add(shield);
+  armL.fore.add(shield);
   rig.shield = shield;
 
   const sh = new THREE.Shape();
@@ -728,6 +726,18 @@ function makeHero(gear = {}) {
   // back straps
   box(shield, 0.06, 0.42, 0.03, 0x4a3320, 0, 0.02, -0.055);
   box(shield, 0.24, 0.06, 0.03, 0x4a3320, 0, 0.16, -0.055);
+  // gauntlet gripping the inner rim
+  box(shield, 0.14, 0.09, 0.09, 0x3b2a1a, -0.32, 0.36, 0.045);
+  box(shield, 0.09, 0.13, 0.08, metal, -0.34, 0.42, 0.035, { kind: 'metal', rz: 0.2 });
+
+  // Attach the shield to the forearm. The local transform is solved so its
+  // idle world pose matches the old held pose, then it follows every arm move.
+  root.updateMatrixWorld(true);
+  const shieldWorldRot = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.04, -0.42, -0.1));
+  const foreWorldRot = new THREE.Quaternion();
+  armL.fore.getWorldQuaternion(foreWorldRot);
+  shield.quaternion.copy(foreWorldRot.clone().invert().multiply(shieldWorldRot));
+  shield.position.copy(armL.fore.worldToLocal(new THREE.Vector3(0.92, 1.12, 0.38)));
 
   /* anchors */
   rig.anchors = {
@@ -737,7 +747,8 @@ function makeHero(gear = {}) {
     hand: anchor(armR.fore, 0, -0.36, 0.05),
     shield: anchor(shield, 0, 0.05, 0.06),
   };
-  rig.baseShield = { pos: shield.position.clone(), rot: shield.rotation.clone() };
+  rig.baseShield = { pos: shield.position.clone(), quat: shield.quaternion.clone() };
+  rig.baseSwordRot = sword.rotation.clone();
 
   /* ---------------- animation state ---------------- */
   rig.state = { name: 'idle', t: 0, dur: 1, flash: 0 };
@@ -750,32 +761,73 @@ function makeHero(gear = {}) {
     const k = Math.min(1, s.t / s.dur);
     // idle breathing + plume sway
     const br = REDUCED ? 0 : Math.sin(t * 1.9) * 0.008;
+    const sway = REDUCED ? 0 : Math.sin(t * 1.4);
     torso.position.y = 0.94 + br;
     torso.rotation.y = Math.sin(t * 1.1) * 0.012;
     rig.plume.forEach((p, i) => { p.rotation.z = Math.sin(t * 2.1 + i * 0.6) * 0.035; });
     rig.legL.rotation.x = 0; rig.legR.rotation.x = 0;
     rig.armR.rotation.set(0.02, 0, -0.16);
     rig.foreR.rotation.x = -0.22;
-    rig.armL.rotation.set(-0.72, 0, 0.22);
-    rig.foreL.rotation.x = -0.9;
+    rig.armL.rotation.set(-0.72 + sway * 0.09, 0, 0.22 + sway * 0.05);
+    rig.foreL.rotation.x = -0.9 + sway * 0.06;
     shield.position.copy(rig.baseShield.pos);
-    shield.rotation.copy(rig.baseShield.rot);
+    shield.quaternion.copy(rig.baseShield.quat);
+    rig.sword.rotation.copy(rig.baseSwordRot);
+    torso.position.z = 0;
     rig.root.rotation.z = 0;
     rig.root.position.y = 0;
 
     if (s.name === 'attack') {
-      const e = easeOut(k);
-      const wind = clamp(k / 0.24, 0, 1);
-      const strike = clamp((k - 0.22) / 0.36, 0, 1);
-      const settle = clamp((k - 0.7) / 0.3, 0, 1);
-      const sw = Math.sin(wind * Math.PI / 2) * (1 - strike) ;
-      rig.armR.rotation.x = 0.02 + sw * 0.85 - easeOut(strike) * 2.25 + settle * 0.5;
-      rig.armR.rotation.z = -0.16 - sw * 0.45 + easeOut(strike) * 0.85;
-      rig.foreR.rotation.x = -0.22 + sw * 0.5 - easeOut(strike) * 0.5;
-      torso.rotation.y = -0.26 * sw + 0.34 * easeOut(strike) - 0.15 * settle;
-      torso.rotation.x = -0.05 * sw + 0.08 * easeOut(strike);
-      rig.legL.rotation.x = 0.08 * easeOut(strike);
-      rig.legR.rotation.x = -0.06 * easeOut(strike);
+      const wind = easeOut(clamp(k / 0.16, 0, 1));
+      const strike = easeOut(clamp((k - 0.16) / 0.16, 0, 1));
+      const recover = easeOut(clamp((k - 0.32) / 0.68, 0, 1));
+      const swordBase = rig.baseSwordRot;
+      const swordJab = { x: 0, y: 0, z: Math.PI };
+      let armX, armZ, foreX, torsoX, torsoY;
+      if (k < 0.16) {
+        armX = 0.02 + 0.23 * wind;
+        armZ = -0.16 - 0.12 * wind;
+        foreX = -0.22 - 0.62 * wind;
+        torsoX = -0.03 * wind;
+        torsoY = -0.08 * wind;
+        rig.sword.rotation.set(
+          swordBase.x + (swordJab.x - swordBase.x) * wind,
+          swordBase.y + (swordJab.y - swordBase.y) * wind,
+          swordBase.z + (swordJab.z - swordBase.z) * wind
+        );
+      } else if (k < 0.32) {
+        armX = 0.25 + (-1.4 - 0.25) * strike;
+        armZ = -0.28 + (0.2 + 0.28) * strike;
+        foreX = -0.84 + 0.84 * strike;
+        torsoX = -0.03 + 0.18 * strike;
+        torsoY = -0.08 + 0.48 * strike;
+        rig.sword.rotation.set(swordJab.x, swordJab.y, swordJab.z);
+        torso.position.z = 0.1 * strike;
+        rig.legL.rotation.x = 0.1 * strike;
+        rig.legR.rotation.x = -0.07 * strike;
+      } else {
+        armX = -1.4 + 1.42 * recover;
+        armZ = 0.2 - 0.36 * recover;
+        foreX = 0 - 0.22 * recover;
+        torsoX = 0.15 * (1 - recover);
+        torsoY = 0.4 * (1 - recover);
+        torso.position.z = 0.1 * (1 - recover);
+        rig.sword.rotation.set(
+          swordJab.x + (swordBase.x - swordJab.x) * recover,
+          swordJab.y + (swordBase.y - swordJab.y) * recover,
+          swordJab.z + (swordBase.z - swordJab.z) * recover
+        );
+        rig.legL.rotation.x = 0.1 * (1 - recover);
+        rig.legR.rotation.x = -0.07 * (1 - recover);
+      }
+      rig.armR.rotation.set(armX, 0, armZ);
+      rig.foreR.rotation.x = foreX;
+      torso.rotation.x = torsoX;
+      torso.rotation.y = torsoY;
+      // Pull the shield in tight to the hip while the sword arm extends.
+      const tuck = k < 0.32 ? wind : 1 - recover;
+      rig.armL.rotation.set(-0.72 + 1.22 * tuck, 0, 0.22 - 0.02 * tuck);
+      rig.foreL.rotation.x = -0.9 + 0.7 * tuck;
     } else if (s.name === 'cast') {
       const lift = Math.sin(Math.min(1, k * 1.8) * Math.PI * 0.5);
       rig.armR.rotation.x = 0.02 - lift * 1.6;
@@ -794,15 +846,12 @@ function makeHero(gear = {}) {
       torso.rotation.x = -0.08 * punch;
     } else if (s.name === 'block') {
       const up = Math.sin(Math.min(1, k * 1.5) * Math.PI * 0.5);
-      const hold = k > 0.55 ? (1 - (k - 0.55) / 0.45) : 1;
-      shield.position.set(0.8 - 0.16 * up, 1.08 + 0.18 * up, 0.38 + 0.2 * up);
-      shield.rotation.set(-0.04 - 0.15 * up, -0.42 + 0.2 * up, -0.1 + 0.12 * up);
-      rig.armL.rotation.set(-0.72 - 0.45 * up, 0, 0.22 - 0.05 * up);
-      rig.foreL.rotation.x = -0.9 - 0.2 * up;
+      rig.armL.rotation.set(-0.72 - 0.48 * up, 0, 0.22 - 0.12 * up);
+      rig.foreL.rotation.x = -0.9 - 0.45 * up;
+      shield.quaternion.copy(rig.baseShield.quat);
+      shield.rotateX(0.95 * up);
       torso.rotation.x = 0.06 * up;
       if (k > 0.3 && !s.blockFx) { s.blockFx = true; if (view) blockFx(s.opts && s.opts.grade); }
-      if (up < 0.2) shield.position.copy(rig.baseShield.pos);
-      void hold;
     } else if (s.name === 'die') {
       const e = easeOut(k);
       rig.root.rotation.z = -1.35 * e;
@@ -1056,15 +1105,17 @@ function makeRat(o = {}) {
   }
   eye(head, 0.085, 0.04, 0.11, 0.022, 0x120a0a);
   eye(head, -0.085, 0.04, 0.11, 0.022, 0x120a0a);
-  // incisors
-  box(head, 0.035, 0.08, 0.02, 0xf1e8cf, 0.03, -0.12, 0.3);
-  box(head, 0.035, 0.08, 0.02, 0xf1e8cf, -0.03, -0.12, 0.3);
+  // lower jaw, gum and incisors, so the teeth sit in the mouth
+  box(head, 0.12, 0.06, 0.18, FUR2, 0, -0.095, 0.19);
+  box(head, 0.09, 0.025, 0.045, 0x8a4a52, 0, -0.115, 0.265);
+  box(head, 0.032, 0.07, 0.022, 0xf1e8cf, 0.026, -0.13, 0.272);
+  box(head, 0.032, 0.07, 0.022, 0xf1e8cf, -0.026, -0.13, 0.272);
   // whiskers
-  for (const side of [1, -1]) for (let i = 0; i < 2; i++) box(head, 0.28, 0.006, 0.006, 0xd8cbb8, side * 0.2, -0.02 + i * 0.03, 0.25, { rz: side * 0.1 });
+  for (const side of [1, -1]) for (let i = 0; i < 2; i++) box(head, 0.13, 0.004, 0.004, 0xd8cbb8, side * 0.12, -0.025 + i * 0.025, 0.265, { rz: side * 0.07 });
   // tail
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.28, -0.48), new THREE.Vector3(0.12, 0.3, -0.68),
-    new THREE.Vector3(0.24, 0.4, -0.82), new THREE.Vector3(0.3, 0.52, -0.9),
+    new THREE.Vector3(0, 0.28, -0.38), new THREE.Vector3(0.12, 0.3, -0.62),
+    new THREE.Vector3(0.24, 0.4, -0.8), new THREE.Vector3(0.3, 0.52, -0.9),
   ]);
   const tail = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.022, 5, false), mat(PINK));
   body.add(tail);
@@ -1113,7 +1164,7 @@ function makeCow(o = {}) {
   for (const side of [1, -1]) box(head, 0.22, 0.09, 0.14, W, side * 0.3, 0.2, 0.1, { rz: side * 0.2 });
   // horns
   for (const side of [1, -1]) {
-    const h = cone(head, 0.045, 0.22, 4, 0xe4d8b6, side * 0.16, 0.33, 0.12, { rz: side * -0.5 });
+    const h = cone(head, 0.055, 0.3, 4, 0xe4d8b6, side * 0.16, 0.36, 0.12, { rz: side * -0.5 });
     h.rotation.x = -0.15;
   }
   const rig = finishFoe(root, {
@@ -1360,15 +1411,22 @@ function makeDemon(o = {}) {
   for (const x of [-0.06, 0.06]) cone(head, 0.02, 0.07, 4, 0xf1e6ce, x, 0.04, 0.19, { rx: Math.PI });
   // goatee
   cone(head, 0.05, 0.16, 4, 0x241a14, 0, -0.08, 0.14, { rx: Math.PI });
-  // tail
-  const tail = new THREE.Group(); tail.position.set(0, 0.9, -0.2); body.add(tail);
-  let tx = 0, ty = 0, tz = 0;
-  for (let i = 0; i < 4; i++) {
-    const seg = cyl(tail, 0.045 - i * 0.008, 0.06 - i * 0.008, 0.22, 5, skin, tx, ty, tz, { rx: 1.2 });
-    tx += 0.02; ty -= 0.03; tz -= 0.2;
-    void seg;
-  }
-  cone(tail, 0.12, 0.22, 4, 0x2a1a14, 0.06, -0.28, -0.9, { rx: -1.2 });
+  // tail (one connected curve, with the spade seated on the tip)
+  const tailCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.9, -0.18),
+    new THREE.Vector3(0.16, 0.74, -0.4),
+    new THREE.Vector3(0.42, 0.62, -0.48),
+    new THREE.Vector3(0.68, 0.72, -0.4),
+    new THREE.Vector3(0.84, 0.9, -0.28),
+  ]);
+  const tailMesh = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 12, 0.04, 5, false), mat(skin));
+  body.add(tailMesh);
+  const tailTip = tailCurve.getPoint(1);
+  const tailDir = tailCurve.getTangent(1).normalize();
+  const spade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), mat(0x2a1a14));
+  spade.position.copy(tailTip).addScaledVector(tailDir, 0.11);
+  spade.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tailDir);
+  body.add(spade);
   // wings
   const wings = [];
   if (boss) {
@@ -1722,8 +1780,6 @@ function setView(v) {
   if (mode === 'camp') {
     heroRig.root.position.set(-0.55, 0, 0.55);
     heroRig.root.rotation.y = 0.26;
-    heroRig.baseShield.pos.set(0.64, 1.0, 0.1);
-    heroRig.baseShield.rot.set(0.06, -0.8, -0.06);
     scene.add(heroRig.root);
     setAura(aura);
     frameShot();

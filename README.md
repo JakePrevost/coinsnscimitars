@@ -7,6 +7,7 @@ A small, installable, offline-first RPG in the old-school MMO style. The interfa
 | --- | --- |
 | ![Title screen](previews/title.png) | ![Battle](previews/battle.png) |
 | ![Camp](previews/camp.png) | ![Cave battle](previews/cave.png) |
+| ![Sword jab](previews/attack.png) | ![Giant rat](previews/rat.png) |
 
 ## Files
 - `index.html` — game rules, UI, menus, save data, and hooks into the 3D layer
@@ -31,7 +32,7 @@ Then on the phone:
 > If WebGL or `game3d.js` is unavailable (for example when opening `index.html` from disk), the game automatically falls back to the original SVG sprites, so it stays playable.
 
 ## Updating
-When you change any file, bump `CACHE` in `sw.js` (e.g. `coins-scimitars-v12`) so installed copies refresh.
+When you change any file, bump `CACHE` in `sw.js` (e.g. `coins-scimitars-v14`) so installed copies refresh.
 
 ## The 3D layer
 ### Default look: flat OSRS stage, 3D characters

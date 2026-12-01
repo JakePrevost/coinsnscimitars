@@ -1,5 +1,5 @@
 // Bump this version whenever you change any file, so phones pick up the update.
-const CACHE = 'coins-scimitars-v12';
+const CACHE = 'coins-scimitars-v14';
 const SHELL = [
   './',
   './index.html',
